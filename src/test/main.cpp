@@ -25,19 +25,26 @@ bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::p
 
     tri.setPoints(points);
 
+    std::vector<Idx> outlineIds;
+    std::vector<Idx> holeIds;
+    std::vector<Idx> autoDetectIds;
+
     for (const Polyline<Idx>& polyline : polylines)
     {
         if (polyline.type == PolylineType::Outline)
         {
-            tri.addOutline(polyline.pointIndices);
+            Idx id = tri.addOutline(polyline.pointIndices);
+            outlineIds.push_back(id);
         }
         else if (polyline.type == PolylineType::Hole)
         {
-            tri.addHole(polyline.pointIndices);
+            Idx id = tri.addHole(polyline.pointIndices);
+            holeIds.push_back(id);
         }
         else if (polyline.type == PolylineType::AutoDetect)
         {
-            tri.addPolylineAutoDetectType(polyline.pointIndices);
+            Idx id = tri.addPolylineAutoDetectType(polyline.pointIndices);
+            autoDetectIds.push_back(id);
         }
     }
 
@@ -169,6 +176,34 @@ bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::p
                     break;
                 }
             }
+        }
+
+        // Check polyline types
+        {
+            auto checkPolylineTypes = [&](const std::vector<Idx>& ids, detria::PolylineType type, bool negate, const char* typeName)
+            {
+                if (!success)
+                {
+                    return;
+                }
+
+                for (Idx id : ids)
+                {
+                    detria::PolylineType currentType = tri.getPolylineType(id);
+                    bool ok = negate ? (currentType != type) : (currentType == type);
+
+                    if (!ok)
+                    {
+                        std::cerr << "Expected polyline " << id << " to " << (negate ? "not" : "") << " be `" << typeName << "`, file: " << fileName << std::endl;
+                        success = false;
+                        break;
+                    }
+                }
+            };
+
+            checkPolylineTypes(outlineIds, detria::PolylineType::Outline, false, "Outline");
+            checkPolylineTypes(holeIds, detria::PolylineType::Hole, false, "Hole");
+            checkPolylineTypes(autoDetectIds, detria::PolylineType::Unknown, true, "Unknown");
         }
 
         if (!integerCoordinates)
@@ -520,6 +555,7 @@ int main()
     {
         "corner cases.txt",
         "crossing-edges.txt",
+        "issue-42-full-boundary-overlap.txt",
         "issue-42-hole-overlaps-bondary.txt",
         "issue-42-multiple-boundary-overlaps-conform-to-edge.txt",
         "issue-42-multiple-boundary-overlaps.txt",

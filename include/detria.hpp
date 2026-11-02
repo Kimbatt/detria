@@ -67,11 +67,6 @@ if (success)
 #if !defined(NDEBUG)
 #include <iostream>
 #include <limits>
-
-#if !defined(_WIN32) || !_WIN32
-#include <csignal>
-#endif
-
 #endif
 
 // Not using C++20 modules - define an empty export macro
@@ -1420,15 +1415,6 @@ namespace detria
             }
 
             std::cerr << std::endl;
-
-#if defined(_WIN32) && _WIN32
-            __debugbreak();
-#else
-#if defined(SIGTRAP)
-            std::raise(SIGTRAP);
-#endif
-#endif
-
 #endif
             return false;
         }
@@ -1967,7 +1953,7 @@ namespace detria
                         newEdge.prevEdge = newEdgeIndex;
                     }
 
-                    return newEdge;
+                    return std::move(newEdge);
                 };
 
                 bool reusedEdge = reusedEdgeIndex.isValid();
@@ -2148,6 +2134,13 @@ namespace detria
         All = Interior | Hole | ConvexHull
     };
 
+    DETRIA_EXPORT enum class PolylineType : uint8_t
+    {
+        Outline = 0,
+        Hole = 1,
+        Unknown = 2,
+    };
+
     DETRIA_EXPORT enum class TriangulationError
     {
         // Triangulation was successful
@@ -2200,6 +2193,9 @@ namespace detria
 
         // An outline was directly inside another outline, or a hole was directly inside another hole
         StackedPolylines,
+
+        // Two or more auto-detected polylines were partially or fully overlapping, and their type could not be auto-detected
+        OverlappingAutoDetectedPolylines,
 
 
         // A condition that should always be true was false, this error indicates a bug in the code
@@ -2465,7 +2461,7 @@ namespace detria
         struct PolylineData
         {
             detail::ReadonlySpan<Idx> pointIndices;
-            EdgeType type{ };
+            PolylineType type{ };
         };
 
         // Triangulation error types
@@ -2706,6 +2702,21 @@ namespace detria
             bool isHole;
         };
 
+        struct TE_OverlappingAutoDetectedPolylines
+        {
+            TriangulationError getError() const
+            {
+                return TriangulationError::OverlappingAutoDetectedPolylines;
+            }
+
+            std::string getErrorMessage() const
+            {
+                return "A polyline with auto-detected type is overlapping with another polyline, and its actual type could not be determined";
+            }
+
+            Idx polylineIndex;
+        };
+
         struct TE_AssertionFailed
         {
             TriangulationError getError() const
@@ -2734,6 +2745,7 @@ namespace detria
             TE_ConstrainedEdgeIntersection,
             TE_HoleNotInsideOutline,
             TE_StackedPolylines,
+            TE_OverlappingAutoDetectedPolylines,
             TE_AssertionFailed
         >;
 
@@ -2830,7 +2842,7 @@ namespace detria
             _polylines.push_back(PolylineData
             {
                 outline,
-                EdgeType::Outline
+                PolylineType::Outline
             });
 
             return id;
@@ -2844,7 +2856,7 @@ namespace detria
             _polylines.push_back(PolylineData
             {
                 hole,
-                EdgeType::Hole
+                PolylineType::Hole
             });
 
             return id;
@@ -2858,7 +2870,7 @@ namespace detria
             _polylines.push_back(PolylineData
             {
                 polyline,
-                EdgeType::AutoDetect
+                PolylineType::Unknown
             });
 
             return id;
@@ -2897,6 +2909,7 @@ namespace detria
                 _topology.clear();
                 _convexHullInitialVertex = TVertex();
                 _resultTriangles.clear();
+                _autoDetectedPolylineTypes.clear();
                 return false;
             }
 
@@ -2992,6 +3005,25 @@ namespace detria
                 edge = _topology.getEdge(opposite).nextEdge;
             }
             while (edge != startingEdge);
+        }
+
+        // Returns the type of the polyline given by its index
+        // This can be used to find out if an auto-detected polyline was classified as an outline or hole
+        // Returns `PolylineType::Unknown` for out-of-range indices, or for auto-detect polylines if the triangulation was not run yet (or did not succeed)
+        PolylineType getPolylineType(Idx polylineIndex) const
+        {
+            if (polylineIndex < 0 || size_t(polylineIndex) >= _polylines.size())
+            {
+                return PolylineType::Unknown;
+            }
+
+            PolylineType polylineType = _polylines[size_t(polylineIndex)].type;
+            if (polylineType == PolylineType::Unknown && _autoDetectedPolylineTypes.size() == _polylines.size())
+            {
+                polylineType = _autoDetectedPolylineTypes[size_t(polylineIndex)];
+            }
+
+            return polylineType;
         }
 
         // Returns the index of the parent of this polyline (the parent directly contains this polyline)
@@ -3533,7 +3565,19 @@ namespace detria
                 const PolylineData& polylineData = _polylines[i];
 
                 detail::ReadonlySpan<Idx> polyline = polylineData.pointIndices;
-                EdgeType constrainedEdgeType = polylineData.type;
+                EdgeType constrainedEdgeType{ };
+                switch (polylineData.type)
+                {
+                    case PolylineType::Outline:
+                        constrainedEdgeType = EdgeType::Outline;
+                        break;
+                    case PolylineType::Hole:
+                        constrainedEdgeType = EdgeType::Hole;
+                        break;
+                    case PolylineType::Unknown:
+                        constrainedEdgeType = EdgeType::AutoDetect;
+                        break;
+                }
 
                 if (polyline.size() < 3) DETRIA_UNLIKELY
                 {
@@ -4007,7 +4051,7 @@ namespace detria
                 DETRIA_DEBUG_ASSERT(!_deletedConstrainedEdges.empty());
                 THalfEdge reusedEdge = _deletedConstrainedEdges.back();
                 _deletedConstrainedEdges.pop_back();
-                return reusedEdge;
+                return std::move(reusedEdge);
             };
 
             for (size_t i = 2; i < vertices.size(); ++i)
@@ -4197,7 +4241,7 @@ namespace detria
             // For each polyline, store which other polyline contains them
             _parentPolylines.resize(_polylines.size());
 
-            _autoDetectedPolylineTypes.resize(_polylines.size(), EdgeType::AutoDetect);
+            _autoDetectedPolylineTypes.resize(_polylines.size(), PolylineType::Unknown);
 
             CollectionWithAllocator<bool>& checkedTriangles = _classifyTriangles_CheckedTriangles;
             checkedTriangles.resize(_resultTriangles.size());
@@ -4207,12 +4251,12 @@ namespace detria
             trianglesToCheck.clear();
             trianglesToCheck.push_back(startingTriangle);
 
-            if (startingEdgeType == EdgeType::AutoDetect)
+            if (startingEdgeType == EdgeType::AutoDetect || startingEdgeType == EdgeType::Outline)
             {
                 // Convex hull edge is auto-detect, so it must be an outline
                 if (std::optional<Idx> startingEdgePolylineIndex = startingEdgeData.getOutlineOrHoleIndex())
                 {
-                    _autoDetectedPolylineTypes[size_t(*startingEdgePolylineIndex)] = EdgeType::Outline;
+                    _autoDetectedPolylineTypes[size_t(*startingEdgePolylineIndex)] = PolylineType::Outline;
                 }
                 else
                 {
@@ -4289,24 +4333,24 @@ namespace detria
                         So if either "a" or "b" is a hole, we can detect it, and fail the triangulation
                         */
 
-                        EdgeType currentPolylineType = _polylines[size_t(*polylineIndex)].type;
-                        if (currentPolylineType == EdgeType::AutoDetect)
+                        PolylineType currentPolylineType = _polylines[size_t(*polylineIndex)].type;
+                        if (currentPolylineType == PolylineType::Unknown)
                         {
                             // Current type is auto-detect, check if we already already know the actual type
-                            EdgeType& autoDetectedType = _autoDetectedPolylineTypes[size_t(*polylineIndex)];
-                            if (autoDetectedType == EdgeType::AutoDetect)
+                            PolylineType& autoDetectedType = _autoDetectedPolylineTypes[size_t(*polylineIndex)];
+                            if (autoDetectedType == PolylineType::Unknown)
                             {
                                 // Type is not known yet, so just set to the opposite
                                 // So if we are outside, then classify as outline
                                 // If we are inside, then classify as hole
-                                autoDetectedType = currentTriangleIsInterior ? EdgeType::Hole : EdgeType::Outline;
+                                autoDetectedType = currentTriangleIsInterior ? PolylineType::Hole : PolylineType::Outline;
                             }
                             // Else already classified
 
                             currentPolylineType = autoDetectedType;
                         }
 
-                        bool currentEdgeIsHole = currentPolylineType == EdgeType::Hole;
+                        bool currentEdgeIsHole = currentPolylineType == PolylineType::Hole;
                         if (currentTriangleIsInterior == currentEdgeIsHole)
                         {
                             // Simple case, we are outside and crossing an outline, or we are inside and crossing a hole (this is always valid)
@@ -4350,9 +4394,31 @@ namespace detria
                 }
             }
 
+            for (size_t i = 0; i < _autoDetectedPolylineTypes.size(); ++i)
+            {
+                if (_polylines[i].type == PolylineType::Unknown && _autoDetectedPolylineTypes[i] == PolylineType::Unknown) DETRIA_UNLIKELY
+                {
+                    // Auto-detected polyline types can be still unknown here, but only if that polyline is overlapping another polyline
+                    // For example, let's say we have two duplicated, auto-detected polylines, with the indices [0, 1, 2, 3] (polyline 0 and polyline 1):
+                    //
+                    //   0     1
+                    //    *---*
+                    //    |   |
+                    //    *---*
+                    //   3     2
+                    //
+                    // Since an edge can only belong to one polyline, all of the edges will be part of polyline 0 - polyline 1 won't have a single edge,
+                    // so when processing all edges, no edge will be found for polyline 1, so polyline 1 will stay unknown
+                    // In this case, we could technically check which polylines are duplicated,
+                    // but since this is an unlikely and potentially incorrect case, just return an error here
+
+                    return fail(TE_OverlappingAutoDetectedPolylines{ Idx(i) });
+                }
+            }
+
             return true;
         }
-        
+
         inline TriangleLocation getTriangleLocation(const typename TriangleData::KnownLocationData& data) const
         {
             if (!data.parentPolylineIndex.has_value())
@@ -4361,15 +4427,12 @@ namespace detria
             }
             else
             {
-                DETRIA_DEBUG_ASSERT(size_t(*data.parentPolylineIndex) < _polylines.size());
-                EdgeType polylineType = _polylines[size_t(*data.parentPolylineIndex)].type;
-                if (polylineType == EdgeType::AutoDetect)
-                {
-                    polylineType = _autoDetectedPolylineTypes[size_t(*data.parentPolylineIndex)];
-                    DETRIA_DEBUG_ASSERT(polylineType == EdgeType::Outline || polylineType == EdgeType::Hole);
-                }
+                PolylineType polylineType = getPolylineType(*data.parentPolylineIndex);
 
-                return polylineType == EdgeType::Hole ? TriangleLocation::Hole : TriangleLocation::Interior;
+                // Triangle should be classified here
+                DETRIA_DEBUG_ASSERT(polylineType == PolylineType::Outline || polylineType == PolylineType::Hole);
+
+                return polylineType == PolylineType::Hole ? TriangleLocation::Hole : TriangleLocation::Interior;
             }
         }
 
@@ -4457,7 +4520,7 @@ namespace detria
         size_t _numPoints;
         CollectionWithAllocator<PolylineData> _polylines;
         CollectionWithAllocator<Vec2<Idx>> _manuallyConstrainedEdges;
-        CollectionWithAllocator<EdgeType> _autoDetectedPolylineTypes;
+        CollectionWithAllocator<PolylineType> _autoDetectedPolylineTypes;
 
         Topology _topology;
 
