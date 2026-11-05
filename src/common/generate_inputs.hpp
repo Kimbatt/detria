@@ -1,8 +1,7 @@
 #pragma once
 
-#include <vector>
-
 #include "rng.hpp"
+#include <vector>
 
 namespace util
 {
@@ -40,8 +39,15 @@ namespace util
     }
 
     template <typename Point, typename Idx>
-    static void fractal(size_t depth, decltype(Point::x) cx, decltype(Point::x) cy, decltype(Point::x) size, decltype(Point::x) thickness,
-        std::vector<Point>& points, std::vector<std::pair<std::vector<Idx>, bool>>& polylines)
+    static void fractal(
+        size_t depth,
+        decltype(Point::x) cx,
+        decltype(Point::x) cy,
+        decltype(Point::x) size,
+        decltype(Point::x) thickness,
+        std::vector<Point>& points,
+        std::vector<std::pair<std::vector<Idx>, bool>>& polylines
+    )
     {
         using Scalar = decltype(Point::x);
 
@@ -54,10 +60,7 @@ namespace util
             points.emplace_back(Point{ currentX + currentSize, currentY + currentSize });
             points.emplace_back(Point{ currentX - currentSize, currentY + currentSize });
 
-            polylines.emplace_back(std::make_pair(
-                std::vector<Idx>{ startIndex, startIndex + 1, startIndex + 2, startIndex + 3 },
-                currentDepth % 2 == 0
-            ));
+            polylines.emplace_back(std::make_pair(std::vector<Idx>{ startIndex, startIndex + 1, startIndex + 2, startIndex + 3 }, currentDepth % 2 == 0));
 
 #if false // Can get a different fractal with this
             points.emplace_back(Point{ cx - size + thickness, cy - size + thickness });

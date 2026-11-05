@@ -1,5 +1,4 @@
-#include <triangulator_benchmark.h>
-
+#include "triangulator_benchmark.h"
 #include <detria.hpp>
 
 using namespace util;
@@ -11,9 +10,7 @@ std::string DetriaTriangulator::name() const
 
 TriangulatorCapabilities DetriaTriangulator::getCapabilities() const
 {
-    uint8_t flags =
-        static_cast<uint8_t>(TriangulatorCapabilities::MultipleOutlines) |
-        static_cast<uint8_t>(TriangulatorCapabilities::AutoDetectPolylineType);
+    uint8_t flags = static_cast<uint8_t>(TriangulatorCapabilities::MultipleOutlines) | static_cast<uint8_t>(TriangulatorCapabilities::AutoDetectPolylineType);
 
     return static_cast<TriangulatorCapabilities>(flags);
 }
@@ -48,17 +45,23 @@ Clock::duration DetriaTriangulator::triangulateAndMeasure(const TriangulationInp
 
     if (delaunayOnly)
     {
-        triangulation.forEachTriangleOfEveryLocation([&](const auto& tri)
-        {
-            resultTriangles.emplace_back(tri.x, tri.y, tri.z);
-        }, false);
+        triangulation.forEachTriangleOfEveryLocation(
+            [&](const auto& tri)
+            {
+                resultTriangles.emplace_back(tri.x, tri.y, tri.z);
+            },
+            false
+        );
     }
     else
     {
-        triangulation.forEachTriangle([&](const auto& tri)
-        {
-            resultTriangles.emplace_back(tri.x, tri.y, tri.z);
-        }, false);
+        triangulation.forEachTriangle(
+            [&](const auto& tri)
+            {
+                resultTriangles.emplace_back(tri.x, tri.y, tri.z);
+            },
+            false
+        );
     }
 
     Clock::time_point end = Clock::now();

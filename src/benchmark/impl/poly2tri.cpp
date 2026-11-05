@@ -1,8 +1,6 @@
-#include <unordered_map>
-
-#include <triangulator_benchmark.h>
-
+#include "triangulator_benchmark.h"
 #include <poly2tri/poly2tri.h>
+#include <unordered_map>
 
 using namespace util;
 
@@ -131,11 +129,7 @@ Clock::duration Poly2triTriangulator::triangulateAndMeasure(const TriangulationI
     {
         p2t::Triangle* tri = triangulated[i];
 
-        resultTriangles.emplace_back(
-            pointPtrToIndex[tri->GetPoint(0)],
-            pointPtrToIndex[tri->GetPoint(1)],
-            pointPtrToIndex[tri->GetPoint(2)]
-        );
+        resultTriangles.emplace_back(pointPtrToIndex[tri->GetPoint(0)], pointPtrToIndex[tri->GetPoint(1)], pointPtrToIndex[tri->GetPoint(2)]);
     };
 
     return end - start;

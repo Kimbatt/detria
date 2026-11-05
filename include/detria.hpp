@@ -54,15 +54,15 @@ if (success)
 
 #else
 
-#include <vector>
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <type_traits>
 #include <optional>
-#include <variant>
-#include <string>
 #include <sstream>
+#include <string>
+#include <type_traits>
+#include <variant>
+#include <vector>
 
 #if !defined(NDEBUG)
 #include <iostream>
@@ -147,8 +147,7 @@ namespace detria
                 }
                 everyOther = !everyOther;
                 check = Scalar(1) + epsilon;
-            }
-            while (check != Scalar(1) && (check != lastcheck));
+            } while (check != Scalar(1) && (check != lastcheck));
 
             splitter += Scalar(1);
 
@@ -178,86 +177,86 @@ namespace detria
 #define DETRIA_INEXACT
 
 #define DETRIA_Fast_Two_Sum_Tail(a, b, x, y) \
-  bvirt = x - a; \
-  y = b - bvirt
+    bvirt = x - a;                           \
+    y = b - bvirt
 
-#define DETRIA_Fast_Two_Sum(a, b, x, y) \
-  x = Scalar(a + b); \
-  DETRIA_Fast_Two_Sum_Tail(a, b, x, y)
+#define DETRIA_Fast_Two_Sum(a, b, x, y)  \
+    x = Scalar(a + b);                   \
+    DETRIA_Fast_Two_Sum_Tail(a, b, x, y)
 
 #define DETRIA_Two_Sum_Tail(a, b, x, y) \
-  bvirt = Scalar(x - a); \
-  avirt = x - bvirt; \
-  bround = b - bvirt; \
-  around = a - avirt; \
-  y = around + bround
+    bvirt = Scalar(x - a);              \
+    avirt = x - bvirt;                  \
+    bround = b - bvirt;                 \
+    around = a - avirt;                 \
+    y = around + bround
 
-#define DETRIA_Two_Sum(a, b, x, y) \
-  x = Scalar(a + b); \
-  DETRIA_Two_Sum_Tail(a, b, x, y)
+#define DETRIA_Two_Sum(a, b, x, y)  \
+    x = Scalar(a + b);              \
+    DETRIA_Two_Sum_Tail(a, b, x, y)
 
 #define DETRIA_Two_Diff_Tail(a, b, x, y) \
-  bvirt = Scalar(a - x); \
-  avirt = x + bvirt; \
-  bround = bvirt - b; \
-  around = a - avirt; \
-  y = around + bround
+    bvirt = Scalar(a - x);               \
+    avirt = x + bvirt;                   \
+    bround = bvirt - b;                  \
+    around = a - avirt;                  \
+    y = around + bround
 
-#define DETRIA_Two_Diff(a, b, x, y) \
-  x = Scalar(a - b); \
-  DETRIA_Two_Diff_Tail(a, b, x, y)
+#define DETRIA_Two_Diff(a, b, x, y)  \
+    x = Scalar(a - b);               \
+    DETRIA_Two_Diff_Tail(a, b, x, y)
 
-#define DETRIA_Split(a, ahi, alo) \
-  c = Scalar(errorBounds<Scalar>.splitter * a); \
-  abig = Scalar(c - a); \
-  ahi = c - abig; \
-  alo = a - ahi
+#define DETRIA_Split(a, ahi, alo)                 \
+    c = Scalar(errorBounds<Scalar>.splitter * a); \
+    abig = Scalar(c - a);                         \
+    ahi = c - abig;                               \
+    alo = a - ahi
 
 #define DETRIA_Two_Product_Tail(a, b, x, y) \
-  DETRIA_Split(a, ahi, alo); \
-  DETRIA_Split(b, bhi, blo); \
-  err1 = x - (ahi * bhi); \
-  err2 = err1 - (alo * bhi); \
-  err3 = err2 - (ahi * blo); \
-  y = (alo * blo) - err3
+    DETRIA_Split(a, ahi, alo);              \
+    DETRIA_Split(b, bhi, blo);              \
+    err1 = x - (ahi * bhi);                 \
+    err2 = err1 - (alo * bhi);              \
+    err3 = err2 - (ahi * blo);              \
+    y = (alo * blo) - err3
 
-#define DETRIA_Two_Product(a, b, x, y) \
-  x = Scalar(a * b); \
-  DETRIA_Two_Product_Tail(a, b, x, y)
+#define DETRIA_Two_Product(a, b, x, y)  \
+    x = Scalar(a * b);                  \
+    DETRIA_Two_Product_Tail(a, b, x, y)
 
 #define DETRIA_Two_Product_Presplit(a, b, bhi, blo, x, y) \
-  x = Scalar(a * b); \
-  DETRIA_Split(a, ahi, alo); \
-  err1 = x - (ahi * bhi); \
-  err2 = err1 - (alo * bhi); \
-  err3 = err2 - (ahi * blo); \
-  y = (alo * blo) - err3
+    x = Scalar(a * b);                                    \
+    DETRIA_Split(a, ahi, alo);                            \
+    err1 = x - (ahi * bhi);                               \
+    err2 = err1 - (alo * bhi);                            \
+    err3 = err2 - (ahi * blo);                            \
+    y = (alo * blo) - err3
 
-#define DETRIA_Square_Tail(a, x, y) \
-  DETRIA_Split(a, ahi, alo); \
-  err1 = x - (ahi * ahi); \
-  err3 = err1 - ((ahi + ahi) * alo); \
-  y = (alo * alo) - err3
+#define DETRIA_Square_Tail(a, x, y)    \
+    DETRIA_Split(a, ahi, alo);         \
+    err1 = x - (ahi * ahi);            \
+    err3 = err1 - ((ahi + ahi) * alo); \
+    y = (alo * alo) - err3
 
-#define DETRIA_Square(a, x, y) \
-  x = Scalar(a * a); \
-  DETRIA_Square_Tail(a, x, y)
+#define DETRIA_Square(a, x, y)  \
+    x = Scalar(a * a);          \
+    DETRIA_Square_Tail(a, x, y)
 
 #define DETRIA_Two_One_Sum(a1, a0, b, x2, x1, x0) \
-  DETRIA_Two_Sum(a0, b , _i, x0); \
-  DETRIA_Two_Sum(a1, _i, x2, x1)
+    DETRIA_Two_Sum(a0, b, _i, x0);                \
+    DETRIA_Two_Sum(a1, _i, x2, x1)
 
 #define DETRIA_Two_One_Diff(a1, a0, b, x2, x1, x0) \
-  DETRIA_Two_Diff(a0, b , _i, x0); \
-  DETRIA_Two_Sum( a1, _i, x2, x1)
+    DETRIA_Two_Diff(a0, b, _i, x0);                \
+    DETRIA_Two_Sum(a1, _i, x2, x1)
 
 #define DETRIA_Two_Two_Sum(a1, a0, b1, b0, x3, x2, x1, x0) \
-  DETRIA_Two_One_Sum(a1, a0, b0, _j, _0, x0); \
-  DETRIA_Two_One_Sum(_j, _0, b1, x3, x2, x1)
+    DETRIA_Two_One_Sum(a1, a0, b0, _j, _0, x0);            \
+    DETRIA_Two_One_Sum(_j, _0, b1, x3, x2, x1)
 
 #define DETRIA_Two_Two_Diff(a1, a0, b1, b0, x3, x2, x1, x0) \
-  DETRIA_Two_One_Diff(a1, a0, b0, _j, _0, x0); \
-  DETRIA_Two_One_Diff(_j, _0, b1, x3, x2, x1)
+    DETRIA_Two_One_Diff(a1, a0, b0, _j, _0, x0);            \
+    DETRIA_Two_One_Diff(_j, _0, b1, x3, x2, x1)
 
         template <typename Scalar>
         inline Scalar estimate(int elen, const Scalar* e)
@@ -460,7 +459,7 @@ namespace detria
             u[3] = u3;
             Dlength = fast_expansion_sum_zeroelim(C2length, C2, 4, u, D);
 
-            return(D[Dlength - 1]);
+            return (D[Dlength - 1]);
         }
 
         template <typename Scalar>
@@ -531,7 +530,7 @@ namespace detria
             Scalar abdet[64];
             int ablen;
             Scalar fin1[1152], fin2[1152];
-            Scalar* finnow, * finother, * finswap;
+            Scalar *finnow, *finother, *finswap;
             int finlength;
 
             Scalar adxtail, bdxtail, cdxtail, adytail, bdytail, cdytail;
@@ -637,22 +636,18 @@ namespace detria
             DETRIA_Two_Diff_Tail(pc[0], pd[0], cdx, cdxtail);
             DETRIA_Two_Diff_Tail(pc[1], pd[1], cdy, cdytail);
 
-            if (adxtail == Scalar(0) && bdxtail == Scalar(0) && cdxtail == Scalar(0) &&
-                adytail == Scalar(0) && bdytail == Scalar(0) && cdytail == Scalar(0))
+            if (adxtail == Scalar(0) && bdxtail == Scalar(0) && cdxtail == Scalar(0) && adytail == Scalar(0) && bdytail == Scalar(0) && cdytail == Scalar(0))
             {
                 return det;
             }
 
             errbound = errorBounds<Scalar>.iccerrboundC * permanent + errorBounds<Scalar>.resulterrbound * Absolute(det);
-            det += ((adx * adx + ady * ady) * ((bdx * cdytail + cdy * bdxtail)
-                - (bdy * cdxtail + cdx * bdytail))
-                + Scalar(2) * (adx * adxtail + ady * adytail) * (bdx * cdy - bdy * cdx))
-                + ((bdx * bdx + bdy * bdy) * ((cdx * adytail + ady * cdxtail)
-                    - (cdy * adxtail + adx * cdytail))
-                    + Scalar(2) * (bdx * bdxtail + bdy * bdytail) * (cdx * ady - cdy * adx))
-                + ((cdx * cdx + cdy * cdy) * ((adx * bdytail + bdy * adxtail)
-                    - (ady * bdxtail + bdx * adytail))
-                    + Scalar(2) * (cdx * cdxtail + cdy * cdytail) * (adx * bdy - ady * bdx));
+            det += ((adx * adx + ady * ady) * ((bdx * cdytail + cdy * bdxtail) - (bdy * cdxtail + cdx * bdytail)) +
+                       Scalar(2) * (adx * adxtail + ady * adytail) * (bdx * cdy - bdy * cdx)) +
+                ((bdx * bdx + bdy * bdy) * ((cdx * adytail + ady * cdxtail) - (cdy * adxtail + adx * cdytail)) +
+                    Scalar(2) * (bdx * bdxtail + bdy * bdytail) * (cdx * ady - cdy * adx)) +
+                ((cdx * cdx + cdy * cdy) * ((adx * bdytail + bdy * adxtail) - (ady * bdxtail + bdx * adytail)) +
+                    Scalar(2) * (cdx * cdxtail + cdy * cdytail) * (adx * bdy - ady * bdx));
 
             if (det >= errbound || -det >= errbound)
             {
@@ -698,7 +693,9 @@ namespace detria
                 temp32alen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32a);
                 temp48len = fast_expansion_sum_zeroelim(temp16clen, temp16c, temp32alen, temp32a, temp48);
                 finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                finswap = finnow; finnow = finother; finother = finswap;
+                finswap = finnow;
+                finnow = finother;
+                finother = finswap;
             }
 
             if (adytail != Scalar(0))
@@ -715,7 +712,9 @@ namespace detria
                 temp32alen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32a);
                 temp48len = fast_expansion_sum_zeroelim(temp16clen, temp16c, temp32alen, temp32a, temp48);
                 finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                finswap = finnow; finnow = finother; finother = finswap;
+                finswap = finnow;
+                finnow = finother;
+                finother = finswap;
             }
 
             if (bdxtail != Scalar(0))
@@ -732,7 +731,9 @@ namespace detria
                 temp32alen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32a);
                 temp48len = fast_expansion_sum_zeroelim(temp16clen, temp16c, temp32alen, temp32a, temp48);
                 finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                finswap = finnow; finnow = finother; finother = finswap;
+                finswap = finnow;
+                finnow = finother;
+                finother = finswap;
             }
 
             if (bdytail != Scalar(0))
@@ -749,7 +750,9 @@ namespace detria
                 temp32alen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32a);
                 temp48len = fast_expansion_sum_zeroelim(temp16clen, temp16c, temp32alen, temp32a, temp48);
                 finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                finswap = finnow; finnow = finother; finother = finswap;
+                finswap = finnow;
+                finnow = finother;
+                finother = finswap;
             }
 
             if (cdxtail != Scalar(0))
@@ -766,7 +769,9 @@ namespace detria
                 temp32alen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32a);
                 temp48len = fast_expansion_sum_zeroelim(temp16clen, temp16c, temp32alen, temp32a, temp48);
                 finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                finswap = finnow; finnow = finother; finother = finswap;
+                finswap = finnow;
+                finnow = finother;
+                finother = finswap;
             }
 
             if (cdytail != Scalar(0))
@@ -783,7 +788,9 @@ namespace detria
                 temp32alen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32a);
                 temp48len = fast_expansion_sum_zeroelim(temp16clen, temp16c, temp32alen, temp32a, temp48);
                 finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                finswap = finnow; finnow = finother; finother = finswap;
+                finswap = finnow;
+                finnow = finother;
+                finother = finswap;
             }
 
             if (adxtail != Scalar(0) || adytail != Scalar(0))
@@ -823,14 +830,18 @@ namespace detria
                     temp32alen = scale_expansion_zeroelim(axtbctlen, axtbct, Scalar(2) * adx, temp32a);
                     temp48len = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp32alen, temp32a, temp48);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
 
                     if (bdytail != Scalar(0))
                     {
                         temp8len = scale_expansion_zeroelim(4, cc, adxtail, temp8);
                         temp16alen = scale_expansion_zeroelim(temp8len, temp8, bdytail, temp16a);
                         finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp16alen, temp16a, finother);
-                        finswap = finnow; finnow = finother; finother = finswap;
+                        finswap = finnow;
+                        finnow = finother;
+                        finother = finswap;
                     }
 
                     if (cdytail != Scalar(0))
@@ -838,7 +849,9 @@ namespace detria
                         temp8len = scale_expansion_zeroelim(4, bb, -adxtail, temp8);
                         temp16alen = scale_expansion_zeroelim(temp8len, temp8, cdytail, temp16a);
                         finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp16alen, temp16a, finother);
-                        finswap = finnow; finnow = finother; finother = finswap;
+                        finswap = finnow;
+                        finnow = finother;
+                        finother = finswap;
                     }
 
                     temp32alen = scale_expansion_zeroelim(axtbctlen, axtbct, adxtail, temp32a);
@@ -848,7 +861,9 @@ namespace detria
                     temp32blen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32b);
                     temp64len = fast_expansion_sum_zeroelim(temp32alen, temp32a, temp32blen, temp32b, temp64);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp64len, temp64, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
                 }
 
                 if (adytail != Scalar(0))
@@ -858,7 +873,9 @@ namespace detria
                     temp32alen = scale_expansion_zeroelim(aytbctlen, aytbct, Scalar(2) * ady, temp32a);
                     temp48len = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp32alen, temp32a, temp48);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
 
                     temp32alen = scale_expansion_zeroelim(aytbctlen, aytbct, adytail, temp32a);
                     aytbcttlen = scale_expansion_zeroelim(bcttlen, bctt, adytail, aytbctt);
@@ -867,7 +884,9 @@ namespace detria
                     temp32blen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32b);
                     temp64len = fast_expansion_sum_zeroelim(temp32alen, temp32a, temp32blen, temp32b, temp64);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp64len, temp64, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
                 }
             }
 
@@ -908,14 +927,18 @@ namespace detria
                     temp32alen = scale_expansion_zeroelim(bxtcatlen, bxtcat, Scalar(2) * bdx, temp32a);
                     temp48len = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp32alen, temp32a, temp48);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
 
                     if (cdytail != Scalar(0))
                     {
                         temp8len = scale_expansion_zeroelim(4, aa, bdxtail, temp8);
                         temp16alen = scale_expansion_zeroelim(temp8len, temp8, cdytail, temp16a);
                         finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp16alen, temp16a, finother);
-                        finswap = finnow; finnow = finother; finother = finswap;
+                        finswap = finnow;
+                        finnow = finother;
+                        finother = finswap;
                     }
 
                     if (adytail != Scalar(0))
@@ -923,7 +946,9 @@ namespace detria
                         temp8len = scale_expansion_zeroelim(4, cc, -bdxtail, temp8);
                         temp16alen = scale_expansion_zeroelim(temp8len, temp8, adytail, temp16a);
                         finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp16alen, temp16a, finother);
-                        finswap = finnow; finnow = finother; finother = finswap;
+                        finswap = finnow;
+                        finnow = finother;
+                        finother = finswap;
                     }
 
                     temp32alen = scale_expansion_zeroelim(bxtcatlen, bxtcat, bdxtail, temp32a);
@@ -933,7 +958,9 @@ namespace detria
                     temp32blen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32b);
                     temp64len = fast_expansion_sum_zeroelim(temp32alen, temp32a, temp32blen, temp32b, temp64);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp64len, temp64, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
                 }
 
                 if (bdytail != Scalar(0))
@@ -943,7 +970,9 @@ namespace detria
                     temp32alen = scale_expansion_zeroelim(bytcatlen, bytcat, Scalar(2) * bdy, temp32a);
                     temp48len = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp32alen, temp32a, temp48);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
 
                     temp32alen = scale_expansion_zeroelim(bytcatlen, bytcat, bdytail, temp32a);
                     bytcattlen = scale_expansion_zeroelim(cattlen, catt, bdytail, bytcatt);
@@ -952,7 +981,9 @@ namespace detria
                     temp32blen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32b);
                     temp64len = fast_expansion_sum_zeroelim(temp32alen, temp32a, temp32blen, temp32b, temp64);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp64len, temp64, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
                 }
             }
 
@@ -993,14 +1024,18 @@ namespace detria
                     temp32alen = scale_expansion_zeroelim(cxtabtlen, cxtabt, Scalar(2) * cdx, temp32a);
                     temp48len = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp32alen, temp32a, temp48);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
 
                     if (adytail != Scalar(0))
                     {
                         temp8len = scale_expansion_zeroelim(4, bb, cdxtail, temp8);
                         temp16alen = scale_expansion_zeroelim(temp8len, temp8, adytail, temp16a);
                         finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp16alen, temp16a, finother);
-                        finswap = finnow; finnow = finother; finother = finswap;
+                        finswap = finnow;
+                        finnow = finother;
+                        finother = finswap;
                     }
 
                     if (bdytail != Scalar(0))
@@ -1008,7 +1043,9 @@ namespace detria
                         temp8len = scale_expansion_zeroelim(4, aa, -cdxtail, temp8);
                         temp16alen = scale_expansion_zeroelim(temp8len, temp8, bdytail, temp16a);
                         finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp16alen, temp16a, finother);
-                        finswap = finnow; finnow = finother; finother = finswap;
+                        finswap = finnow;
+                        finnow = finother;
+                        finother = finswap;
                     }
 
                     temp32alen = scale_expansion_zeroelim(cxtabtlen, cxtabt, cdxtail, temp32a);
@@ -1018,7 +1055,9 @@ namespace detria
                     temp32blen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32b);
                     temp64len = fast_expansion_sum_zeroelim(temp32alen, temp32a, temp32blen, temp32b, temp64);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp64len, temp64, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
                 }
 
                 if (cdytail != Scalar(0))
@@ -1028,7 +1067,9 @@ namespace detria
                     temp32alen = scale_expansion_zeroelim(cytabtlen, cytabt, Scalar(2) * cdy, temp32a);
                     temp48len = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp32alen, temp32a, temp48);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp48len, temp48, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
 
                     temp32alen = scale_expansion_zeroelim(cytabtlen, cytabt, cdytail, temp32a);
                     cytabttlen = scale_expansion_zeroelim(abttlen, abtt, cdytail, cytabtt);
@@ -1037,7 +1078,9 @@ namespace detria
                     temp32blen = fast_expansion_sum_zeroelim(temp16alen, temp16a, temp16blen, temp16b, temp32b);
                     temp64len = fast_expansion_sum_zeroelim(temp32alen, temp32a, temp32blen, temp32b, temp64);
                     finlength = fast_expansion_sum_zeroelim(finlength, finnow, temp64len, temp64, finother);
-                    finswap = finnow; finnow = finother; finother = finswap;
+                    finswap = finnow;
+                    finnow = finother;
+                    finother = finswap;
                 }
             }
 
@@ -1084,8 +1127,7 @@ namespace detria
             }
             else
             {
-                return (b > Scalar(0) && a > std::numeric_limits<Scalar>::max() - b)
-                    || (b < Scalar(0) && a < std::numeric_limits<Scalar>::min() - b);
+                return (b > Scalar(0) && a > std::numeric_limits<Scalar>::max() - b) || (b < Scalar(0) && a < std::numeric_limits<Scalar>::min() - b);
             }
         }
 
@@ -1098,8 +1140,7 @@ namespace detria
             }
             else
             {
-                return (b < Scalar(0) && a > std::numeric_limits<Scalar>::max() + b)
-                    || (b > Scalar(0) && a < std::numeric_limits<Scalar>::min() + b);
+                return (b < Scalar(0) && a > std::numeric_limits<Scalar>::max() + b) || (b > Scalar(0) && a < std::numeric_limits<Scalar>::min() + b);
             }
         }
 
@@ -1112,17 +1153,17 @@ namespace detria
             }
             else
             {
-                return (a > 0 && b > 0 && a > std::numeric_limits<Scalar>::max() / b)
-                    || (a > 0 && b < 0 && b < std::numeric_limits<Scalar>::min() / a)
-                    || (a < 0 && b > 0 && a < std::numeric_limits<Scalar>::min() / b)
-                    || (a < 0 && b < 0 && b < std::numeric_limits<Scalar>::max() / a);
+                return (a > 0 && b > 0 && a > std::numeric_limits<Scalar>::max() / b) || (a > 0 && b < 0 && b < std::numeric_limits<Scalar>::min() / a) ||
+                    (a < 0 && b > 0 && a < std::numeric_limits<Scalar>::min() / b) || (a < 0 && b < 0 && b < std::numeric_limits<Scalar>::max() / a);
             }
         }
 #endif
 
         enum class Orientation : uint8_t
         {
-            CW = 0, CCW = 1, Collinear = 2
+            CW = 0,
+            CCW = 1,
+            Collinear = 2,
         };
 
         template <bool Robust, typename Vec2>
@@ -1145,13 +1186,9 @@ namespace detria
 
 #ifndef NDEBUG
             detail::detriaAssert(
-                !checkOverflowSubtract(pa0, pc0) &&
-                !checkOverflowSubtract(pb1, pc1) &&
-                !checkOverflowSubtract(pa1, pc1) &&
-                !checkOverflowSubtract(pb0, pc0) &&
-                !checkOverflowMultiply(pa0 - pc0, pb1 - pc1) &&
-                !checkOverflowMultiply(pa1 - pc1, pb0 - pc0) &&
-                !checkOverflowSubtract((pa0 - pc0) * (pb1 - pc1), (pa1 - pc1) * (pb0 - pc0)),
+                !checkOverflowSubtract(pa0, pc0) && !checkOverflowSubtract(pb1, pc1) && !checkOverflowSubtract(pa1, pc1) && !checkOverflowSubtract(pb0, pc0) &&
+                    !checkOverflowMultiply(pa0 - pc0, pb1 - pc1) && !checkOverflowMultiply(pa1 - pc1, pb0 - pc0) &&
+                    !checkOverflowSubtract((pa0 - pc0) * (pb1 - pc1), (pa1 - pc1) * (pb0 - pc0)),
                 "Integer overflow"
             );
 #endif
@@ -1201,8 +1238,7 @@ namespace detria
                         Scalar pc[2]{ c.x, c.y };
                         det = predicates::orient2dadapt(pa, pb, pc, detsum);
                     }
-                }
-                while (false);
+                } while (false);
             }
 
             if (det < Scalar(0))
@@ -1221,7 +1257,9 @@ namespace detria
 
         enum class CircleLocation : uint8_t
         {
-            Inside = 0, Outside = 1, Cocircular = 2
+            Inside = 0,
+            Outside = 1,
+            Cocircular = 2,
         };
 
         template <bool Robust, typename Vec2>
@@ -1249,12 +1287,8 @@ namespace detria
 
 #ifndef NDEBUG
             detail::detriaAssert(
-                !checkOverflowSubtract(pa0, pd0) &&
-                !checkOverflowSubtract(pb0, pd0) &&
-                !checkOverflowSubtract(pc0, pd0) &&
-                !checkOverflowSubtract(pa1, pd1) &&
-                !checkOverflowSubtract(pb1, pd1) &&
-                !checkOverflowSubtract(pc1, pd1),
+                !checkOverflowSubtract(pa0, pd0) && !checkOverflowSubtract(pb0, pd0) && !checkOverflowSubtract(pc0, pd0) && !checkOverflowSubtract(pa1, pd1) &&
+                    !checkOverflowSubtract(pb1, pd1) && !checkOverflowSubtract(pc1, pd1),
                 "Integer overflow"
             );
 #endif
@@ -1268,23 +1302,11 @@ namespace detria
 
 #ifndef NDEBUG
             detail::detriaAssert(
-                !checkOverflowMultiply(bdx, cdy) &&
-                !checkOverflowMultiply(cdx, bdy) &&
-                !checkOverflowMultiply(adx, adx) &&
-                !checkOverflowMultiply(ady, ady) &&
-                !checkOverflowAdd(adx * adx, ady * ady) &&
-
-                !checkOverflowMultiply(cdx, ady) &&
-                !checkOverflowMultiply(adx, cdy) &&
-                !checkOverflowMultiply(bdx, bdx) &&
-                !checkOverflowMultiply(bdy, bdy) &&
-                !checkOverflowAdd(bdx * bdx, bdy * bdy) &&
-
-                !checkOverflowMultiply(adx, bdy) &&
-                !checkOverflowMultiply(bdx, ady) &&
-                !checkOverflowMultiply(cdx, cdx) &&
-                !checkOverflowMultiply(cdy, cdy) &&
-                !checkOverflowAdd(cdx * cdx, cdy * cdy),
+                !checkOverflowMultiply(bdx, cdy) && !checkOverflowMultiply(cdx, bdy) && !checkOverflowMultiply(adx, adx) && !checkOverflowMultiply(ady, ady) &&
+                    !checkOverflowAdd(adx * adx, ady * ady) && !checkOverflowMultiply(cdx, ady) && !checkOverflowMultiply(adx, cdy) &&
+                    !checkOverflowMultiply(bdx, bdx) && !checkOverflowMultiply(bdy, bdy) && !checkOverflowAdd(bdx * bdx, bdy * bdy) &&
+                    !checkOverflowMultiply(adx, bdy) && !checkOverflowMultiply(bdx, ady) && !checkOverflowMultiply(cdx, cdx) &&
+                    !checkOverflowMultiply(cdy, cdy) && !checkOverflowAdd(cdx * cdx, cdy * cdy),
                 "Integer overflow"
             );
 #endif
@@ -1303,14 +1325,10 @@ namespace detria
 
 #ifndef NDEBUG
             detail::detriaAssert(
-                !checkOverflowSubtract(bdxcdy, cdxbdy) &&
-                !checkOverflowSubtract(cdxady, adxcdy) &&
-                !checkOverflowSubtract(adxbdy, bdxady) &&
-                !checkOverflowMultiply(alift, bdxcdy - cdxbdy) &&
-                !checkOverflowMultiply(blift, cdxady - adxcdy) &&
-                !checkOverflowMultiply(clift, adxbdy - bdxady) &&
-                !checkOverflowAdd(alift * (bdxcdy - cdxbdy), blift * (cdxady - adxcdy)) &&
-                !checkOverflowAdd(alift * (bdxcdy - cdxbdy) + blift * (cdxady - adxcdy), clift * (adxbdy - bdxady)),
+                !checkOverflowSubtract(bdxcdy, cdxbdy) && !checkOverflowSubtract(cdxady, adxcdy) && !checkOverflowSubtract(adxbdy, bdxady) &&
+                    !checkOverflowMultiply(alift, bdxcdy - cdxbdy) && !checkOverflowMultiply(blift, cdxady - adxcdy) &&
+                    !checkOverflowMultiply(clift, adxbdy - bdxady) && !checkOverflowAdd(alift * (bdxcdy - cdxbdy), blift * (cdxady - adxcdy)) &&
+                    !checkOverflowAdd(alift * (bdxcdy - cdxbdy) + blift * (cdxady - adxcdy), clift * (adxbdy - bdxady)),
                 "Integer overflow"
             );
 #endif
@@ -1319,8 +1337,7 @@ namespace detria
 
             if constexpr (Robust && !IsInteger)
             {
-                Scalar permanent =
-                    (predicates::Absolute(bdxcdy) + predicates::Absolute(cdxbdy)) * alift +
+                Scalar permanent = (predicates::Absolute(bdxcdy) + predicates::Absolute(cdxbdy)) * alift +
                     (predicates::Absolute(cdxady) + predicates::Absolute(adxcdy)) * blift +
                     (predicates::Absolute(adxbdy) + predicates::Absolute(bdxady)) * clift;
 
@@ -1394,7 +1411,9 @@ namespace detria
     namespace detail
     {
         // Simple zero-sized struct
-        struct Empty { };
+        struct Empty
+        {
+        };
 
         inline bool detriaAssert(bool condition, const char* message)
         {
@@ -1423,16 +1442,22 @@ namespace detria
         template <typename T>
         struct ReadonlySpan
         {
-            ReadonlySpan() : _ptr(nullptr), _count(0)
+            ReadonlySpan() :
+                _ptr(nullptr),
+                _count(0)
             {
             }
 
-            ReadonlySpan(const T* ptr, size_t count) : _ptr(ptr), _count(count)
+            ReadonlySpan(const T* ptr, size_t count) :
+                _ptr(ptr),
+                _count(count)
             {
             }
 
             template <typename Collection>
-            ReadonlySpan(const Collection& collection) : _ptr(collection.data()), _count(collection.size())
+            ReadonlySpan(const Collection& collection) :
+                _ptr(collection.data()),
+                _count(collection.size())
             {
             }
 
@@ -1643,10 +1668,10 @@ namespace detria
         // PointGetter classes are used retrieve points using custom logic. They can also be lambda functions.
         // If a struct or a class is used, then it must have the following function:
         // `Point operator()(Idx) const`
-        // 
+        //
         // The function must return a point type which has an `x` and an `y` field (e.g. detria::PointD or detria::PointF).
         // The function will be called with an index where 0 <= index < numPoints
-        // 
+        //
         // For example, for a point class, which uses the index operator to get the components, a point getter class could look like this:
         /*
         struct PointGetter
@@ -1674,7 +1699,8 @@ namespace detria
         // (for example, if 'x' is float, then 'y' also must be a float, not a double)
         static_assert(std::is_same_v<Scalar, decltype(Point::y)>, "The Point type's x and y fields must be the same type");
 
-        DefaultPointGetter(detail::ReadonlySpan<Point> points) : _points(points)
+        DefaultPointGetter(detail::ReadonlySpan<Point> points) :
+            _points(points)
         {
         }
 
@@ -1689,13 +1715,7 @@ namespace detria
 
     namespace topology
     {
-        template <
-            typename Idx,
-            typename VertexData,
-            typename EdgeData,
-            template <typename, typename> typename Collection,
-            typename Allocator
-        >
+        template <typename Idx, typename VertexData, typename EdgeData, template <typename, typename> typename Collection, typename Allocator>
         struct Topology
         {
             // Using half-edges for storing vertex relations
@@ -1732,11 +1752,13 @@ namespace detria
 
             struct VertexIndex
             {
-                inline explicit VertexIndex(Idx index_) : index(index_)
+                inline explicit VertexIndex(Idx index_) :
+                    index(index_)
                 {
                 }
 
-                inline VertexIndex() : index(NullIndex)
+                inline VertexIndex() :
+                    index(NullIndex)
                 {
                 }
 
@@ -1760,11 +1782,13 @@ namespace detria
 
             struct HalfEdgeIndex
             {
-                inline explicit HalfEdgeIndex(Idx index_) : index(index_)
+                inline explicit HalfEdgeIndex(Idx index_) :
+                    index(index_)
                 {
                 }
 
-                inline HalfEdgeIndex() : index(NullIndex)
+                inline HalfEdgeIndex() :
+                    index(NullIndex)
                 {
                 }
 
@@ -1898,23 +1922,31 @@ namespace detria
             {
                 HalfEdgeIndex existingEdge{ };
 
-                forEachEdgeOfVertex(a, [&](HalfEdgeIndex edge)
-                {
-                    HalfEdgeIndex oppositeEdgeIndex = getOpposite(edge);
-                    if (getEdge(oppositeEdgeIndex).vertex == b)
+                forEachEdgeOfVertex(
+                    a,
+                    [&](HalfEdgeIndex edge)
                     {
-                        existingEdge = edge;
-                        return false;
-                    }
+                        HalfEdgeIndex oppositeEdgeIndex = getOpposite(edge);
+                        if (getEdge(oppositeEdgeIndex).vertex == b)
+                        {
+                            existingEdge = edge;
+                            return false;
+                        }
 
-                    return true;
-                });
+                        return true;
+                    }
+                );
 
                 return existingEdge;
             }
 
-            inline HalfEdgeIndex createNewEdge(VertexIndex a, VertexIndex b, HalfEdgeIndex addAAfterThisEdge, HalfEdgeIndex addBAfterThisEdge,
-                HalfEdgeIndex reusedEdgeIndex = { })
+            inline HalfEdgeIndex createNewEdge(
+                VertexIndex a,
+                VertexIndex b,
+                HalfEdgeIndex addAAfterThisEdge,
+                HalfEdgeIndex addBAfterThisEdge,
+                HalfEdgeIndex reusedEdgeIndex = { }
+            )
             {
                 // If the given edges are valid, the edge will be inserted after the given edges
                 // Otherwise the new edge will be added as the first edge of the given vertex
@@ -2020,8 +2052,7 @@ namespace detria
                     }
 
                     currentEdgeIndex = edge.nextEdge;
-                }
-                while (currentEdgeIndex != firstEdge);
+                } while (currentEdgeIndex != firstEdge);
             }
 
             inline void unlinkEdge(HalfEdgeIndex edgeIndex)
@@ -2131,7 +2162,7 @@ namespace detria
         Interior = 1 << uint8_t(TriangleLocation::Interior),
         Hole = 1 << uint8_t(TriangleLocation::Hole),
         ConvexHull = 1 << uint8_t(TriangleLocation::ConvexHull),
-        All = Interior | Hole | ConvexHull
+        All = Interior | Hole | ConvexHull,
     };
 
     DETRIA_EXPORT enum class PolylineType : uint8_t
@@ -2199,10 +2230,17 @@ namespace detria
 
 
         // A condition that should always be true was false, this error indicates a bug in the code
-        AssertionFailed
+        AssertionFailed,
     };
 
-#define DETRIA_ASSERT_MSG(cond, msg) do { if (!detail::detriaAssert((cond), msg)) DETRIA_UNLIKELY { return fail(TE_AssertionFailed{ }); } } while(0)
+#define DETRIA_ASSERT_MSG(cond, msg)                            \
+    do                                                          \
+    {                                                           \
+        if (!detail::detriaAssert((cond), msg)) DETRIA_UNLIKELY \
+        {                                                       \
+            return fail(TE_AssertionFailed{ });                 \
+        }                                                       \
+    } while (0)
 #define DETRIA_ASSERT(cond) DETRIA_ASSERT_MSG(cond, nullptr)
 
 #ifndef NDEBUG
@@ -2211,7 +2249,14 @@ namespace detria
 #define DETRIA_DEBUG_ASSERT(cond)
 #endif
 
-#define DETRIA_CHECK(cond) do { if (!(cond)) DETRIA_UNLIKELY { return false; } } while (0)
+#define DETRIA_CHECK(cond)           \
+    do                               \
+    {                                \
+        if (!(cond)) DETRIA_UNLIKELY \
+        {                            \
+            return false;            \
+        }                            \
+    } while (0)
 
     DETRIA_EXPORT template <typename Point, typename Idx>
     struct DefaultTriangulationConfig
@@ -2270,11 +2315,7 @@ namespace detria
         constexpr static bool NaNChecks = true;
     };
 
-    DETRIA_EXPORT template <
-        typename Point = PointD,
-        typename Idx = uint32_t,
-        typename Config = DefaultTriangulationConfig<Point, Idx>
-    >
+    DETRIA_EXPORT template <typename Point = PointD, typename Idx = uint32_t, typename Config = DefaultTriangulationConfig<Point, Idx>>
     class Triangulation
     {
     private:
@@ -2301,7 +2342,12 @@ namespace detria
 
         enum class EdgeType : uint8_t
         {
-            NotConstrained = 0, ManuallyConstrained, AutoDetect, Outline, Hole, MAX_EDGE_TYPE
+            NotConstrained = 0,
+            ManuallyConstrained,
+            AutoDetect,
+            Outline,
+            Hole,
+            MAX_EDGE_TYPE,
         };
 
         struct EdgeData
@@ -2313,8 +2359,12 @@ namespace detria
             // - Part of an outline or a hole; in this case, we need to store its index
             // Also store if the edge is delaunay and if it's boundary
 
-            struct NotConstrainedEdgeTag {};
-            struct ManuallyConstrainedEdgeTag {};
+            struct NotConstrainedEdgeTag
+            {
+            };
+            struct ManuallyConstrainedEdgeTag
+            {
+            };
 
             struct OutlineOrHoleData
             {
@@ -2349,22 +2399,25 @@ namespace detria
             inline EdgeType getEdgeType() const
             {
                 EdgeType result{ };
-                std::visit([&](const auto& value)
-                {
-                    using Ty = std::decay_t<decltype(value)>;
-                    if constexpr (std::is_same_v<Ty, NotConstrainedEdgeTag>)
+                std::visit(
+                    [&](const auto& value)
                     {
-                        result = EdgeType::NotConstrained;
-                    }
-                    else if constexpr (std::is_same_v<Ty, ManuallyConstrainedEdgeTag>)
-                    {
-                        result = EdgeType::ManuallyConstrained;
-                    }
-                    else
-                    {
-                        result = value.type;
-                    }
-                }, data);
+                        using Ty = std::decay_t<decltype(value)>;
+                        if constexpr (std::is_same_v<Ty, NotConstrainedEdgeTag>)
+                        {
+                            result = EdgeType::NotConstrained;
+                        }
+                        else if constexpr (std::is_same_v<Ty, ManuallyConstrainedEdgeTag>)
+                        {
+                            result = EdgeType::ManuallyConstrained;
+                        }
+                        else
+                        {
+                            result = value.type;
+                        }
+                    },
+                    data
+                );
 
                 return result;
             }
@@ -2417,7 +2470,9 @@ namespace detria
 
         struct TriangleData
         {
-            struct UnknownLocationTag {};
+            struct UnknownLocationTag
+            {
+            };
 
             struct KnownLocationData
             {
@@ -2432,11 +2487,13 @@ namespace detria
 
         struct TriangleIndex
         {
-            inline explicit TriangleIndex(Idx index_) : index(index_)
+            inline explicit TriangleIndex(Idx index_) :
+                index(index_)
             {
             }
 
-            inline TriangleIndex() : index(Topology::NullIndex)
+            inline TriangleIndex() :
+                index(Topology::NullIndex)
             {
             }
 
@@ -2540,8 +2597,7 @@ namespace detria
             {
                 std::stringstream ss;
                 ss.precision(20);
-                ss << "Multiple input points had the same position (" << positionX << ", " << positionY
-                    << "), at index " << idx0 << " and at index " << idx1;
+                ss << "Multiple input points had the same position (" << positionX << ", " << positionY << "), at index " << idx0 << " and at index " << idx1;
                 return ss.str();
             }
 
@@ -2641,8 +2697,7 @@ namespace detria
             std::string getErrorMessage() const
             {
                 std::stringstream ss;
-                ss << "Point " << pointIndex << " is exactly on a constrained edge (between points "
-                    << edgePointIndex0 << " and " << edgePointIndex1 << ")";
+                ss << "Point " << pointIndex << " is exactly on a constrained edge (between points " << edgePointIndex0 << " and " << edgePointIndex1 << ")";
                 return ss.str();
             }
 
@@ -2661,8 +2716,8 @@ namespace detria
             std::string getErrorMessage() const
             {
                 std::stringstream ss;
-                ss << "Constrained edges are intersecting: first edge between points " << idx0 << " and " << idx1
-                    << ", second edge between points " << idx2 << " and " << idx3;
+                ss << "Constrained edges are intersecting: first edge between points " << idx0 << " and " << idx1 << ", second edge between points " << idx2
+                   << " and " << idx3;
                 return ss.str();
             }
 
@@ -2694,9 +2749,7 @@ namespace detria
 
             std::string getErrorMessage() const
             {
-                return isHole
-                    ? "A hole was directly inside another hole"
-                    : "An outline was directly inside another outline";
+                return isHole ? "A hole was directly inside another hole" : "An outline was directly inside another outline";
             }
 
             bool isHole;
@@ -2750,7 +2803,6 @@ namespace detria
         >;
 
     public:
-
         Triangulation(Allocator allocator = { }) :
             _allocator(allocator),
             _pointGetter(),
@@ -2782,10 +2834,13 @@ namespace detria
         TriangulationError getError() const
         {
             TriangulationError err{ };
-            std::visit([&](const auto& errorData)
-            {
-                err = errorData.getError();
-            }, _error);
+            std::visit(
+                [&](const auto& errorData)
+                {
+                    err = errorData.getError();
+                },
+                _error
+            );
             return err;
         }
 
@@ -2793,10 +2848,13 @@ namespace detria
         std::string getErrorMessage() const
         {
             std::string msg;
-            std::visit([&](const auto& errorData)
-            {
-                msg = std::move(errorData.getErrorMessage());
-            }, _error);
+            std::visit(
+                [&](const auto& errorData)
+                {
+                    msg = std::move(errorData.getErrorMessage());
+                },
+                _error
+            );
             return msg;
         }
 
@@ -2838,13 +2896,7 @@ namespace detria
         Idx addOutline(detail::ReadonlySpan<Idx> outline)
         {
             Idx id = Idx(_polylines.size());
-
-            _polylines.push_back(PolylineData
-            {
-                outline,
-                PolylineType::Outline
-            });
-
+            _polylines.push_back(PolylineData{ outline, PolylineType::Outline });
             return id;
         }
 
@@ -2852,13 +2904,7 @@ namespace detria
         Idx addHole(detail::ReadonlySpan<Idx> hole)
         {
             Idx id = Idx(_polylines.size());
-
-            _polylines.push_back(PolylineData
-            {
-                hole,
-                PolylineType::Hole
-            });
-
+            _polylines.push_back(PolylineData{ hole, PolylineType::Hole });
             return id;
         }
 
@@ -2866,13 +2912,7 @@ namespace detria
         Idx addPolylineAutoDetectType(detail::ReadonlySpan<Idx> polyline)
         {
             Idx id = Idx(_polylines.size());
-
-            _polylines.push_back(PolylineData
-            {
-                polyline,
-                PolylineType::Unknown
-            });
-
+            _polylines.push_back(PolylineData{ polyline, PolylineType::Unknown });
             return id;
         }
 
@@ -2929,27 +2969,42 @@ namespace detria
         template <typename Callback>
         void forEachTriangle(Callback&& callback, bool cwTriangles = true) const
         {
-            forEachTriangleInternal(callback, cwTriangles, [&](size_t triIndex)
-            {
-                return getTriangleLocation(triIndex) == TriangleLocation::Interior;
-            });
+            forEachTriangleInternal(
+                callback,
+                cwTriangles,
+                [&](size_t triIndex)
+                {
+                    return getTriangleLocation(triIndex) == TriangleLocation::Interior;
+                }
+            );
         }
 
         // Iterate over every hole triangle of the triangulation
         template <typename Callback>
         void forEachHoleTriangle(Callback&& callback, bool cwTriangles = true) const
         {
-            forEachTriangleInternal(callback, cwTriangles, [&](size_t triIndex)
-            {
-                return getTriangleLocation(triIndex) == TriangleLocation::Hole;
-            });
+            forEachTriangleInternal(
+                callback,
+                cwTriangles,
+                [&](size_t triIndex)
+                {
+                    return getTriangleLocation(triIndex) == TriangleLocation::Hole;
+                }
+            );
         }
 
         // Iterate over every single triangle of the triangulation, even convex hull triangles
         template <typename Callback>
         void forEachTriangleOfEveryLocation(Callback&& callback, bool cwTriangles = true) const
         {
-            forEachTriangleInternal(callback, cwTriangles, [](size_t) { return true; });
+            forEachTriangleInternal(
+                callback,
+                cwTriangles,
+                [](size_t)
+                {
+                    return true;
+                }
+            );
         }
 
         // Iterate over every triangle of a given location
@@ -3003,8 +3058,7 @@ namespace detria
                 callback(halfEdge.vertex.index);
                 THalfEdge opposite = _topology.getOpposite(edge);
                 edge = _topology.getEdge(opposite).nextEdge;
-            }
-            while (edge != startingEdge);
+            } while (edge != startingEdge);
         }
 
         // Returns the type of the polyline given by its index
@@ -3164,11 +3218,7 @@ namespace detria
                     Vector2 p = getPoint(i);
                     if (!std::isfinite(p.x) || !std::isfinite(p.y)) DETRIA_UNLIKELY
                     {
-                        return fail(TE_NonFinitePositionFound
-                        {
-                            i,
-                            std::isfinite(p.x) ? p.y : p.x
-                        });
+                        return fail(TE_NonFinitePositionFound{ i, std::isfinite(p.x) ? p.y : p.x });
                     }
                 }
             }
@@ -3198,13 +3248,17 @@ namespace detria
             // If there are two points (or more) that have the same x and y coordinate, then we can't triangulate it,
             // because it would create degenerate triangles
 
-            Config::Sorter::sort(sortedPoints.begin(), sortedPoints.end(), [&](const Idx& idxA, const Idx& idxB)
-            {
-                Vector2 a = getPoint(idxA);
-                Vector2 b = getPoint(idxB);
-                bool differentX = a.x != b.x;
-                return differentX ? a.x < b.x : a.y < b.y;
-            });
+            Config::Sorter::sort(
+                sortedPoints.begin(),
+                sortedPoints.end(),
+                [&](const Idx& idxA, const Idx& idxB)
+                {
+                    Vector2 a = getPoint(idxA);
+                    Vector2 b = getPoint(idxB);
+                    bool differentX = a.x != b.x;
+                    return differentX ? a.x < b.x : a.y < b.y;
+                }
+            );
 
             // Since the points are sorted, duplicates must be next to each other (if any)
             for (size_t i = 1; i < _numPoints; ++i)
@@ -3217,13 +3271,14 @@ namespace detria
 
                 if (prev.x == current.x && prev.y == current.y) DETRIA_UNLIKELY
                 {
-                    return fail(TE_DuplicatePointsFound
-                    {
-                        current.x,
-                        current.y,
-                        prevIndex,
-                        currentIndex
-                    });
+                    return fail(
+                        TE_DuplicatePointsFound{
+                            current.x,
+                            current.y,
+                            prevIndex,
+                            currentIndex,
+                        }
+                    );
                 }
             }
 
@@ -3245,7 +3300,7 @@ namespace detria
 
             // Go through all triangles, and decide if they are inside or outside
             DETRIA_CHECK(classifyTriangles());
-            
+
             return true;
         }
 
@@ -3303,11 +3358,7 @@ namespace detria
                     TVertex vertex0 = _topology.getEdge(edge).vertex;
                     TVertex vertex1 = _topology.getEdge(_topology.getOpposite(edge)).vertex;
 
-                    math::Orientation orientation = orient2d(
-                        getPoint(vertex0.index),
-                        getPoint(vertex1.index),
-                        position
-                    );
+                    math::Orientation orientation = orient2d(getPoint(vertex0.index), getPoint(vertex1.index), position);
 
                     // Don't consider point as visible if exactly on the line
                     return orientation == math::Orientation::CCW;
@@ -3373,9 +3424,7 @@ namespace detria
                     TVertex nextVertex = oppositeEdge0.vertex;
                     THalfEdge nextEdge = oppositeEdge0.nextEdge;
 
-                    THalfEdge edge1i = lastAddedEdge.isValid()
-                        ? lastAddedEdge
-                        : _topology.createNewEdge(vertex, currentVertex, { }, edge0.prevEdge);
+                    THalfEdge edge1i = lastAddedEdge.isValid() ? lastAddedEdge : _topology.createNewEdge(vertex, currentVertex, { }, edge0.prevEdge);
                     HalfEdge& edge1 = _topology.getEdge(edge1i);
 
                     THalfEdge oppositeEdge0i = _topology.getOpposite(current);
@@ -3436,13 +3485,14 @@ namespace detria
             edge.data.setDelaunay(false);
             oppositeEdge.data.setDelaunay(false);
 
-            _delaunayCheckStack.emplace_back(TopologyEdgeWithVertices
-            {
-                edge.vertex,
-                oppositeEdge.vertex,
-                e,
-                oppositeVertex
-            });
+            _delaunayCheckStack.emplace_back(
+                TopologyEdgeWithVertices{
+                    edge.vertex,
+                    oppositeEdge.vertex,
+                    e,
+                    oppositeVertex,
+                }
+            );
         }
 
         bool delaunayEdgeFlip(const TVertex& justAddedVertex, const THalfEdge& oppositeEdge)
@@ -3642,19 +3692,17 @@ namespace detria
             {
                 if (idxA < Idx(0) || idxA >= Idx(_numPoints) || idxB < Idx(0) || idxB >= Idx(_numPoints)) DETRIA_UNLIKELY
                 {
-                    return fail(TE_PolylineIndexOutOfBounds
-                    {
-                        (idxA < Idx(0) || idxA >= Idx(_numPoints)) ? idxA : idxB,
-                        Idx(_numPoints)
-                    });
+                    return fail(
+                        TE_PolylineIndexOutOfBounds{
+                            (idxA < Idx(0) || idxA >= Idx(_numPoints)) ? idxA : idxB,
+                            Idx(_numPoints),
+                        }
+                    );
                 }
 
                 if (idxA == idxB) DETRIA_UNLIKELY
                 {
-                    return fail(TE_PolylineDuplicateConsecutivePoints
-                    {
-                        idxA
-                    });
+                    return fail(TE_PolylineDuplicateConsecutivePoints{ idxA });
                 }
             }
 
@@ -3694,10 +3742,9 @@ namespace detria
                         case EdgeType::AutoDetect:
                         case EdgeType::Outline:
                         case EdgeType::Hole:
-                            currentEdgeData.data = oppositeEdgeData.data = typename EdgeData::OutlineOrHoleData
-                            {
+                            currentEdgeData.data = oppositeEdgeData.data = typename EdgeData::OutlineOrHoleData{
                                 polylineIndex,
-                                constrainedEdgeType
+                                constrainedEdgeType,
                             };
 
                             break;
@@ -3714,11 +3761,7 @@ namespace detria
                     if (currentEdgeType != constrainedEdgeType) DETRIA_UNLIKELY
                     {
                         // Cannot have an edge that is both an outline and a hole
-                        return fail(TE_EdgeWithDifferentConstrainedTypes
-                        {
-                            idxA,
-                            idxB
-                        });
+                        return fail(TE_EdgeWithDifferentConstrainedTypes{ idxA, idxB });
                     }
                 }
                 // Else lower priority, don't do anything
@@ -3776,8 +3819,17 @@ namespace detria
             // Also store the deleted edges, those will be reused later
             // Since the total number of edges doesn't change here, we will always exactly have the right amount of edges
             _deletedConstrainedEdges.clear();
-            DETRIA_CHECK(removeInnerTrianglesAndGetOuterVertices(v0, v1, p0, p1, vertexCW, vertexCCW, initialTriangleEdge,
-                _constrainedEdgeVerticesCW, _constrainedEdgeVerticesCCW));
+            DETRIA_CHECK(removeInnerTrianglesAndGetOuterVertices(
+                v0,
+                v1,
+                p0,
+                p1,
+                vertexCW,
+                vertexCCW,
+                initialTriangleEdge,
+                _constrainedEdgeVerticesCW,
+                _constrainedEdgeVerticesCCW
+            ));
 
             // Create new edge, and mark it constrained
             THalfEdge beforeV0 = _topology.getEdgeBetween(v0, _constrainedEdgeVerticesCCW[1]); // First is v0
@@ -3791,22 +3843,19 @@ namespace detria
 
             if (constrainedEdgeType == EdgeType::ManuallyConstrained)
             {
-                constrainedEdge.data = oppositeConstrainedEdge.data = EdgeData
-                {
+                constrainedEdge.data = oppositeConstrainedEdge.data = EdgeData{
                     typename EdgeData::ManuallyConstrainedEdgeTag{ },
-                    EdgeData::Flags::None
+                    EdgeData::Flags::None,
                 };
             }
             else
             {
-                constrainedEdge.data = oppositeConstrainedEdge.data = EdgeData
-                {
-                    typename EdgeData::OutlineOrHoleData
-                    {
+                constrainedEdge.data = oppositeConstrainedEdge.data = EdgeData{
+                    typename EdgeData::OutlineOrHoleData{
                         polylineIndex,
-                        constrainedEdgeType
+                        constrainedEdgeType,
                     },
-                    EdgeData::Flags::None
+                    EdgeData::Flags::None,
                 };
             }
 
@@ -3822,8 +3871,15 @@ namespace detria
             return true;
         }
 
-        bool findInitialTriangleForConstrainedEdge(const TVertex& v0, const TVertex& v1, Idx p0, Idx p1,
-            THalfEdge& initialTriangleEdge, TVertex& vertexCW, TVertex& vertexCCW)
+        bool findInitialTriangleForConstrainedEdge(
+            const TVertex& v0,
+            const TVertex& v1,
+            Idx p0,
+            Idx p1,
+            THalfEdge& initialTriangleEdge,
+            TVertex& vertexCW,
+            TVertex& vertexCCW
+        )
         {
             bool found = false;
             bool error = false;
@@ -3831,109 +3887,121 @@ namespace detria
             Vector2 p0Position = getPoint(p0);
             Vector2 p1Position = getPoint(p1);
 
-            _topology.forEachEdgeOfVertex(v0, [&](THalfEdge e)
-            {
-                const HalfEdge& edge = _topology.getEdge(e);
-
-                TVertex prevVertex = _topology.getEdge(_topology.getOpposite(edge.nextEdge)).vertex;
-                TVertex nextVertex = _topology.getEdge(_topology.getOpposite(e)).vertex;
-
-                // We are looking for a triangle where "v0, v1, nextVertex" is ccw, and "v0, v1, prevVertex" is cw
-
-                Vector2 prevVertexPosition = getPoint(prevVertex.index);
-                Vector2 nextVertexPosition = getPoint(nextVertex.index);
-
-                math::Orientation orientNext = orient2d(p0Position, p1Position, nextVertexPosition);
-                math::Orientation orientPrev = orient2d(p0Position, p1Position, prevVertexPosition);
-
-                if (orientPrev == math::Orientation::Collinear || orientNext == math::Orientation::Collinear) DETRIA_UNLIKELY
+            _topology.forEachEdgeOfVertex(
+                v0,
+                [&](THalfEdge e)
                 {
-                    // We found a point which is exactly on the line
-                    // Check if it's between v0 and v1
-                    // If yes, then this means that an edge would have to go 3 points, which would create degenerate triangles
-                    // If this is a steiner point, then maybe we could remove it, but for now, this is an error
-                    // If it's not between, then simply skip this triangle
+                    const HalfEdge& edge = _topology.getEdge(e);
 
-                    auto isBetween = [&](Vector2 point)
+                    TVertex prevVertex = _topology.getEdge(_topology.getOpposite(edge.nextEdge)).vertex;
+                    TVertex nextVertex = _topology.getEdge(_topology.getOpposite(e)).vertex;
+
+                    // We are looking for a triangle where "v0, v1, nextVertex" is ccw, and "v0, v1, prevVertex" is cw
+
+                    Vector2 prevVertexPosition = getPoint(prevVertex.index);
+                    Vector2 nextVertexPosition = getPoint(nextVertex.index);
+
+                    math::Orientation orientNext = orient2d(p0Position, p1Position, nextVertexPosition);
+                    math::Orientation orientPrev = orient2d(p0Position, p1Position, prevVertexPosition);
+
+                    if (orientPrev == math::Orientation::Collinear || orientNext == math::Orientation::Collinear) DETRIA_UNLIKELY
                     {
-                        Scalar xDiff = predicates::Absolute(p0Position.x - p1Position.x);
-                        Scalar yDiff = predicates::Absolute(p0Position.y - p1Position.y);
+                        // We found a point which is exactly on the line
+                        // Check if it's between v0 and v1
+                        // If yes, then this means that an edge would have to go 3 points, which would create degenerate triangles
+                        // If this is a steiner point, then maybe we could remove it, but for now, this is an error
+                        // If it's not between, then simply skip this triangle
 
-                        Scalar p0Value{ };
-                        Scalar p1Value{ };
-                        Scalar pointValue{ };
-                        if (xDiff > yDiff)
+                        auto isBetween = [&](Vector2 point)
                         {
-                            // Compare x coordinate
-                            p0Value = p0Position.x;
-                            p1Value = p1Position.x;
-                            pointValue = point.x;
+                            Scalar xDiff = predicates::Absolute(p0Position.x - p1Position.x);
+                            Scalar yDiff = predicates::Absolute(p0Position.y - p1Position.y);
+
+                            Scalar p0Value{ };
+                            Scalar p1Value{ };
+                            Scalar pointValue{ };
+                            if (xDiff > yDiff)
+                            {
+                                // Compare x coordinate
+                                p0Value = p0Position.x;
+                                p1Value = p1Position.x;
+                                pointValue = point.x;
+                            }
+                            else
+                            {
+                                // Compare y coordinate
+                                p0Value = p0Position.y;
+                                p1Value = p1Position.y;
+                                pointValue = point.y;
+                            }
+
+                            if (p0Value < p1Value)
+                            {
+                                return p0Value <= pointValue && pointValue <= p1Value;
+                            }
+                            else
+                            {
+                                return p1Value <= pointValue && pointValue <= p0Value;
+                            }
+                        };
+
+                        if (orientPrev == math::Orientation::Collinear)
+                        {
+                            error = isBetween(prevVertexPosition);
                         }
                         else
                         {
-                            // Compare y coordinate
-                            p0Value = p0Position.y;
-                            p1Value = p1Position.y;
-                            pointValue = point.y;
+                            error = isBetween(nextVertexPosition);
                         }
 
-                        if (p0Value < p1Value)
+                        if (error)
                         {
-                            return p0Value <= pointValue && pointValue <= p1Value;
-                        }
-                        else
-                        {
-                            return p1Value <= pointValue && pointValue <= p0Value;
-                        }
-                    };
+                            found = true;
+                            fail(
+                                TE_PointOnConstrainedEdge{
+                                    orientPrev == math::Orientation::Collinear ? prevVertex.index : nextVertex.index,
+                                    v0.index,
+                                    v1.index,
+                                }
+                            );
 
-                    if (orientPrev == math::Orientation::Collinear)
-                    {
-                        error = isBetween(prevVertexPosition);
-                    }
-                    else
-                    {
-                        error = isBetween(nextVertexPosition);
-                    }
+                            return false;
+                        }
 
-                    if (error)
+                        return true;
+                    }
+                    else if (orientPrev == math::Orientation::CW && orientNext == math::Orientation::CCW)
                     {
+                        // Correct orientation, triangle found
                         found = true;
-                        fail(TE_PointOnConstrainedEdge
-                        {
-                            orientPrev == math::Orientation::Collinear ? prevVertex.index : nextVertex.index,
-                            v0.index,
-                            v1.index
-                        });
+
+                        initialTriangleEdge = e;
+                        vertexCW = prevVertex;
+                        vertexCCW = nextVertex;
 
                         return false;
                     }
 
                     return true;
                 }
-                else if (orientPrev == math::Orientation::CW && orientNext == math::Orientation::CCW)
-                {
-                    // Correct orientation, triangle found
-                    found = true;
-
-                    initialTriangleEdge = e;
-                    vertexCW = prevVertex;
-                    vertexCCW = nextVertex;
-
-                    return false;
-                }
-
-                return true;
-            });
+            );
 
             DETRIA_ASSERT(found);
 
             return !error;
         }
 
-        bool removeInnerTrianglesAndGetOuterVertices(const TVertex& v0, const TVertex& v1, Idx p0, Idx p1,
-            TVertex vertexCW, TVertex vertexCCW, THalfEdge initialTriangleEdge,
-            CollectionWithAllocator<TVertex>& verticesCW, CollectionWithAllocator<TVertex>& verticesCCW)
+        bool removeInnerTrianglesAndGetOuterVertices(
+            const TVertex& v0,
+            const TVertex& v1,
+            Idx p0,
+            Idx p1,
+            TVertex vertexCW,
+            TVertex vertexCCW,
+            THalfEdge initialTriangleEdge,
+            CollectionWithAllocator<TVertex>& verticesCW,
+            CollectionWithAllocator<TVertex>& verticesCCW
+        )
         {
             verticesCW.push_back(v0);
             verticesCW.push_back(vertexCW);
@@ -3949,13 +4017,14 @@ namespace detria
                 {
                     // To constrain the current edge, we'd have to remove another edge that is already constrained
                     // This means that some outlines or holes are intersecting
-                    return fail(TE_ConstrainedEdgeIntersection
-                    {
-                        v0.index,
-                        v1.index,
-                        vertexCW.index,
-                        vertexCCW.index
-                    });
+                    return fail(
+                        TE_ConstrainedEdgeIntersection{
+                            v0.index,
+                            v1.index,
+                            vertexCW.index,
+                            vertexCCW.index,
+                        }
+                    );
                 }
 
                 THalfEdge indexOfEdgeOfThirdVertex = _topology.getOpposite(edge.prevEdge);
@@ -3973,12 +4042,13 @@ namespace detria
                     if (orientation == math::Orientation::Collinear) DETRIA_UNLIKELY
                     {
                         // Point on a constrained edge, this is not allowed
-                        return fail(TE_PointOnConstrainedEdge
-                        {
-                            thirdVertex.index,
-                            v0.index,
-                            v1.index
-                        });
+                        return fail(
+                            TE_PointOnConstrainedEdge{
+                                thirdVertex.index,
+                                v0.index,
+                                v1.index,
+                            }
+                        );
                     }
 
                     if (orientation == math::Orientation::CW)
@@ -4063,11 +4133,7 @@ namespace detria
                     TVertex prevPrevVertex = _constrainedEdgeReTriangulationStack[_constrainedEdgeReTriangulationStack.size() - 2];
                     TVertex prevVertex = _constrainedEdgeReTriangulationStack[_constrainedEdgeReTriangulationStack.size() - 1];
 
-                    math::Orientation orientation = orient2d(
-                        getPoint(prevPrevVertex.index),
-                        getPoint(prevVertex.index),
-                        getPoint(currentVertex.index)
-                    );
+                    math::Orientation orientation = orient2d(getPoint(prevPrevVertex.index), getPoint(prevVertex.index), getPoint(currentVertex.index));
 
                     if (orientation == requiredOrientation)
                     {
@@ -4080,7 +4146,9 @@ namespace detria
                             {
                                 oppositeEdge = _topology.getEdgeBetween(prevPrevVertex, prevVertex);
 
-                                _topology.createNewEdge(prevPrevVertex, currentVertex,
+                                _topology.createNewEdge(
+                                    prevPrevVertex,
+                                    currentVertex,
                                     _topology.getEdge(oppositeEdge).prevEdge,
                                     _topology.getEdgeBetween(currentVertex, prevVertex),
                                     getReusedEdge()
@@ -4093,7 +4161,9 @@ namespace detria
                             {
                                 oppositeEdge = _topology.getEdgeBetween(prevPrevVertex, prevVertex);
 
-                                _topology.createNewEdge(currentVertex, prevPrevVertex,
+                                _topology.createNewEdge(
+                                    currentVertex,
+                                    prevPrevVertex,
                                     _topology.getEdge(_topology.getEdgeBetween(currentVertex, prevVertex)).prevEdge,
                                     oppositeEdge,
                                     getReusedEdge()
@@ -4214,16 +4284,16 @@ namespace detria
                 trianglesByHalfEdgeIndex[size_t(e1i.index)] = triangleIndex;
                 trianglesByHalfEdgeIndex[size_t(e2i.index)] = triangleIndex;
 
-                TriangleWithData& tri = _resultTriangles.emplace_back(TriangleWithData
-                {
-                    Tri
-                    {
-                        e0.vertex.index,
-                        e1.vertex.index,
-                        e2.vertex.index
-                    },
-                    TriangleData{ }
-                });
+                TriangleWithData& tri = _resultTriangles.emplace_back(
+                    TriangleWithData{
+                        Tri{
+                            e0.vertex.index,
+                            e1.vertex.index,
+                            e2.vertex.index,
+                        },
+                        TriangleData{ },
+                    }
+                );
 
                 tri.data.firstEdge = edge;
             }
@@ -4232,10 +4302,9 @@ namespace detria
             TriangleIndex startingTriangle = trianglesByHalfEdgeIndex[size_t(startingConvexHullEdge.index)];
             DETRIA_ASSERT(startingTriangle.isValid());
 
-            _resultTriangles[size_t(startingTriangle.index)].data.locationData = typename TriangleData::KnownLocationData
-            {
+            _resultTriangles[size_t(startingTriangle.index)].data.locationData = typename TriangleData::KnownLocationData{
                 // nullopt if the edge is not part of an outline or a hole
-                startingEdgeData.getOutlineOrHoleIndex()
+                startingEdgeData.getOutlineOrHoleIndex(),
             };
 
             // For each polyline, store which other polyline contains them
@@ -4270,8 +4339,9 @@ namespace detria
                 trianglesToCheck.pop_back();
 
                 const auto& currentTriangleData = _resultTriangles[size_t(currentTriangle.index)].data;
-                const typename TriangleData::KnownLocationData* currentTriangleLocationData =
-                    std::get_if<typename TriangleData::KnownLocationData>(&currentTriangleData.locationData);
+                const typename TriangleData::KnownLocationData* currentTriangleLocationData = std::get_if<typename TriangleData::KnownLocationData>(
+                    &currentTriangleData.locationData
+                );
 
                 DETRIA_ASSERT(currentTriangleLocationData != nullptr);
 
@@ -4385,9 +4455,8 @@ namespace detria
                         neighborTriangleParentPolylineIndex = currentTriangleLocationData->parentPolylineIndex;
                     }
 
-                    _resultTriangles[size_t(neighborTriangle.index)].data.locationData = typename TriangleData::KnownLocationData
-                    {
-                        neighborTriangleParentPolylineIndex
+                    _resultTriangles[size_t(neighborTriangle.index)].data.locationData = typename TriangleData::KnownLocationData{
+                        neighborTriangleParentPolylineIndex,
                     };
 
                     trianglesToCheck.push_back(neighborTriangle);
@@ -4438,8 +4507,9 @@ namespace detria
 
         inline TriangleLocation getTriangleLocation(size_t triIndex) const
         {
-            const typename TriangleData::KnownLocationData* data =
-                std::get_if<typename TriangleData::KnownLocationData>(&_resultTriangles[triIndex].data.locationData);
+            const typename TriangleData::KnownLocationData* data = std::get_if<typename TriangleData::KnownLocationData>(
+                &_resultTriangles[triIndex].data.locationData
+            );
 
             if (data != nullptr)
             {
@@ -4488,16 +4558,19 @@ namespace detria
 
             THalfEdge boundaryEdge{ };
 
-            _topology.forEachEdgeOfVertex(vertex, [&](const THalfEdge& halfEdge)
-            {
-                if (_topology.getEdgeData(halfEdge).isBoundary())
+            _topology.forEachEdgeOfVertex(
+                vertex,
+                [&](const THalfEdge& halfEdge)
                 {
-                    boundaryEdge = halfEdge;
-                    return false;
-                }
+                    if (_topology.getEdgeData(halfEdge).isBoundary())
+                    {
+                        boundaryEdge = halfEdge;
+                        return false;
+                    }
 
-                return true;
-            });
+                    return true;
+                }
+            );
 
             return boundaryEdge;
         }

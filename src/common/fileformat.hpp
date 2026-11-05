@@ -1,11 +1,11 @@
 #pragma once
 
-#include <vector>
-#include <string>
 #include <filesystem>
 #include <fstream>
-#include <sstream>
 #include <iterator>
+#include <sstream>
+#include <string>
+#include <vector>
 
 namespace util
 {
@@ -92,8 +92,12 @@ namespace util
     // For handling test files from poly2tri
     // From https://github.com/jhasse/poly2tri/blob/master/testbed/main.cc
     template <typename Point>
-    static bool ParseFileP2T(const std::filesystem::path& filePath, std::vector<Point>& out_polyline, std::vector<std::vector<Point>>& out_holes,
-        std::vector<Point>& out_steiner)
+    static bool ParseFileP2T(
+        const std::filesystem::path& filePath,
+        std::vector<Point>& out_polyline,
+        std::vector<std::vector<Point>>& out_holes,
+        std::vector<Point>& out_steiner
+    )
     {
         using Scalar = decltype(Point::x);
 
@@ -101,7 +105,7 @@ namespace util
         {
             Polyline,
             Hole,
-            Steiner
+            Steiner,
         };
 
         ParserState state = ParserState::Polyline;
@@ -156,20 +160,20 @@ namespace util
 
                     switch (state)
                     {
-                    case ParserState::Polyline:
-                        out_polyline.push_back(point);
-                        break;
-                    case ParserState::Hole:
-                        if (hole == nullptr)
-                        {
-                            return false;
-                        }
+                        case ParserState::Polyline:
+                            out_polyline.push_back(point);
+                            break;
+                        case ParserState::Hole:
+                            if (hole == nullptr)
+                            {
+                                return false;
+                            }
 
-                        hole->push_back(point);
-                        break;
-                    case ParserState::Steiner:
-                        out_steiner.push_back(point);
-                        break;
+                            hole->push_back(point);
+                            break;
+                        case ParserState::Steiner:
+                            out_steiner.push_back(point);
+                            break;
                     }
                 }
             }
@@ -186,7 +190,7 @@ namespace util
     {
         Outline,
         Hole,
-        AutoDetect
+        AutoDetect,
     };
 
     template <typename Idx>
@@ -242,8 +246,12 @@ namespace util
 
     // For handling test files
     template <typename Point, typename Idx>
-    static bool readFile(const std::filesystem::path& path, std::vector<Point>& allPoints, std::vector<Polyline<Idx>>& resultPolylines,
-        std::vector<std::pair<Idx, Idx>>& resultManuallyConstrainedEdges)
+    static bool readFile(
+        const std::filesystem::path& path,
+        std::vector<Point>& allPoints,
+        std::vector<Polyline<Idx>>& resultPolylines,
+        std::vector<std::pair<Idx, Idx>>& resultManuallyConstrainedEdges
+    )
     {
         using Scalar = decltype(Point::x);
 
@@ -304,10 +312,12 @@ namespace util
             for (size_t i = 0; i < numPolylines; ++i)
             {
                 size_t numVerticesInPolyline = polylineLengths[i];
-                Polyline<Idx>& currentPolyline = resultPolylines.emplace_back(Polyline<Idx>
-                {
-                    std::vector<Idx>{ }, polylineTypes[i]
-                });
+                Polyline<Idx>& currentPolyline = resultPolylines.emplace_back(
+                    Polyline<Idx>{
+                        std::vector<Idx>{ },
+                        polylineTypes[i],
+                    }
+                );
                 currentPolyline.pointIndices.reserve(numVerticesInPolyline);
 
                 for (size_t j = 0; j < numVerticesInPolyline; ++j)

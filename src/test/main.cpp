@@ -1,23 +1,27 @@
+#include "detria.hpp"
+#include "fileformat.hpp"
+#include "generate_inputs.hpp"
+#include "misc.hpp"
+#include "rng.hpp"
+#include <chrono>
 #include <filesystem>
-#include <iterator>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <chrono>
+#include <iterator>
 #include <utility>
-
-#include <detria.hpp>
-
-#include <fileformat.hpp>
-#include <rng.hpp>
-#include <misc.hpp>
-#include <generate_inputs.hpp>
 
 using namespace util;
 
 template <typename Point, typename Idx>
-bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::path& exportFolder, bool expectedToFail,
-    const std::vector<Point>& points, const std::vector<Polyline<Idx>>& polylines, const std::vector<std::pair<Idx, Idx>>& manuallyConstrainedEdges)
+bool Triangulate(
+    const std::filesystem::path& filePath,
+    const std::filesystem::path& exportFolder,
+    bool expectedToFail,
+    const std::vector<Point>& points,
+    const std::vector<Polyline<Idx>>& polylines,
+    const std::vector<std::pair<Idx, Idx>>& manuallyConstrainedEdges
+)
 {
     std::filesystem::path fileName = filePath.filename();
 
@@ -85,20 +89,27 @@ bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::p
 
         std::vector<detria::Triangle<Idx>> triangles;
 
-        tri.forEachTriangleOfLocation([&](const detria::Triangle<Idx>& triangle, const detria::TriangleLocation& /* location */)
-        {
-            triangles.push_back(triangle);
-        }, exportLocation, false);
+        tri.forEachTriangleOfLocation(
+            [&](const detria::Triangle<Idx>& triangle, const detria::TriangleLocation& /* location */)
+            {
+                triangles.push_back(triangle);
+            },
+            exportLocation,
+            false
+        );
 
         // Check triangle orientations - all triangles must be in a CCW orientation
         bool correctTriangleOrientation = true;
-        tri.forEachTriangleOfEveryLocation([&](const detria::Triangle<Idx>& triangle)
-        {
-            if (detria::math::orient2d<true>(points[triangle.x], points[triangle.y], points[triangle.z]) != detria::math::Orientation::CCW)
+        tri.forEachTriangleOfEveryLocation(
+            [&](const detria::Triangle<Idx>& triangle)
             {
-                correctTriangleOrientation = false;
-            }
-        }, false);
+                if (detria::math::orient2d<true>(points[triangle.x], points[triangle.y], points[triangle.z]) != detria::math::Orientation::CCW)
+                {
+                    correctTriangleOrientation = false;
+                }
+            },
+            false
+        );
 
         if (!correctTriangleOrientation)
         {
@@ -116,60 +127,62 @@ bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::p
             size_t vertexCount = topology.vertexCount();
             for (size_t i = 0; i < vertexCount; ++i)
             {
-                topology.forEachEdgeOfVertex(TVertex(Idx(i)), [&](TEdge edgeIndex)
-                {
-                    TEdge e0 = edgeIndex;
-                    TEdge e1 = topology.getEdge(topology.getOpposite(e0)).prevEdge;
-                    TEdge e2 = topology.getEdge(topology.getOpposite(e1)).prevEdge;
-
-                    if (topology.getEdgeData(e0).isBoundary())
+                topology.forEachEdgeOfVertex(
+                    TVertex(Idx(i)),
+                    [&](TEdge edgeIndex)
                     {
-                        return true;
-                    }
-                    if (topology.getEdgeData(e1).isBoundary())
-                    {
-                        return true;
-                    }
-                    if (topology.getEdgeData(e2).isBoundary())
-                    {
-                        return true;
-                    }
+                        TEdge e0 = edgeIndex;
+                        TEdge e1 = topology.getEdge(topology.getOpposite(e0)).prevEdge;
+                        TEdge e2 = topology.getEdge(topology.getOpposite(e1)).prevEdge;
 
-                    TVertex v0 = topology.getEdge(e0).vertex;
-                    TVertex v1 = topology.getEdge(e1).vertex;
-                    TVertex v2 = topology.getEdge(e2).vertex;
-
-                    Point p0 = points[size_t(v0.index)];
-                    Point p1 = points[size_t(v1.index)];
-                    Point p2 = points[size_t(v2.index)];
-
-                    auto checkOppositeVertex = [&](TEdge e)
-                    {
-                        TEdge opposite = topology.getOpposite(e);
-                        const auto& oppositeData = topology.getEdgeData(opposite);
-                        if (oppositeData.isBoundary() || oppositeData.isConstrained())
+                        if (topology.getEdgeData(e0).isBoundary())
                         {
-                            return;
+                            return true;
+                        }
+                        if (topology.getEdgeData(e1).isBoundary())
+                        {
+                            return true;
+                        }
+                        if (topology.getEdgeData(e2).isBoundary())
+                        {
+                            return true;
                         }
 
-                        TVertex v3 = topology.getEdge(topology.getOpposite(topology.getEdge(e).prevEdge)).vertex;
-                        Point p3 = points[size_t(v3.index)];
+                        TVertex v0 = topology.getEdge(e0).vertex;
+                        TVertex v1 = topology.getEdge(e1).vertex;
+                        TVertex v2 = topology.getEdge(e2).vertex;
 
-                        if (detria::math::incircle<true, Point>(p2, p1, p0, p3) == detria::math::CircleLocation::Inside)
+                        Point p0 = points[size_t(v0.index)];
+                        Point p1 = points[size_t(v1.index)];
+                        Point p2 = points[size_t(v2.index)];
+
+                        auto checkOppositeVertex = [&](TEdge e)
                         {
-                            success = false;
-                            std::cout << "Error - non-delaunay triangle found: circumcircle of triangle { "
-                                << v2.index << ", " << v1.index << ", " << v0.index
-                                << " } contains point " << v3.index << std::endl;
-                        }
-                    };
+                            TEdge opposite = topology.getOpposite(e);
+                            const auto& oppositeData = topology.getEdgeData(opposite);
+                            if (oppositeData.isBoundary() || oppositeData.isConstrained())
+                            {
+                                return;
+                            }
 
-                    checkOppositeVertex(e0);
-                    checkOppositeVertex(e1);
-                    checkOppositeVertex(e2);
+                            TVertex v3 = topology.getEdge(topology.getOpposite(topology.getEdge(e).prevEdge)).vertex;
+                            Point p3 = points[size_t(v3.index)];
 
-                    return success;
-                });
+                            if (detria::math::incircle<true, Point>(p2, p1, p0, p3) == detria::math::CircleLocation::Inside)
+                            {
+                                success = false;
+                                std::cout << "Error - non-delaunay triangle found: circumcircle of triangle { " << v2.index << ", " << v1.index << ", "
+                                          << v0.index << " } contains point " << v3.index << std::endl;
+                            }
+                        };
+
+                        checkOppositeVertex(e0);
+                        checkOppositeVertex(e1);
+                        checkOppositeVertex(e2);
+
+                        return success;
+                    }
+                );
 
                 if (!success)
                 {
@@ -194,7 +207,8 @@ bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::p
 
                     if (!ok)
                     {
-                        std::cerr << "Expected polyline " << id << " to " << (negate ? "not" : "") << " be `" << typeName << "`, file: " << fileName << std::endl;
+                        std::cerr << "Expected polyline " << id << " to " << (negate ? "not" : "") << " be `" << typeName << "`, file: " << fileName
+                                  << std::endl;
                         success = false;
                         break;
                     }
@@ -218,7 +232,7 @@ bool Triangulate(const std::filesystem::path& filePath, const std::filesystem::p
     else
     {
         std::cerr << maybeIntegerCoordinatesText << "Triangulation failed" << maybeIntegerCoordinatesText << ": " << fileName << std::endl
-            << "Message: " << tri.getErrorMessage() << std::endl;
+                  << "Message: " << tri.getErrorMessage() << std::endl;
     }
 
     std::cout << "Done in " << DurationToString(end - start) << std::endl;
@@ -256,10 +270,8 @@ static bool RandomTest()
             }
 
             std::cout << "Running random test with " << pointCount << " random points ("
-                << (addConstrainedEdges ? "with constrained edges" : "no constrained edges")
-                << ", "
-                << (delaunay ? "delaunay" : "not delaunay")
-                << ")" << std::endl;
+                      << (addConstrainedEdges ? "with constrained edges" : "no constrained edges") << ", " << (delaunay ? "delaunay" : "not delaunay") << ")"
+                      << std::endl;
 
             Clock::time_point start = Clock::now();
             bool success = tri.triangulate(delaunay);
@@ -277,11 +289,7 @@ static bool RandomTest()
         return true;
     };
 
-    bool success =
-        doRandomTest(false, false) &&
-        doRandomTest(true, false) &&
-        doRandomTest(false, true) &&
-        doRandomTest(true, true);
+    bool success = doRandomTest(false, false) && doRandomTest(true, false) && doRandomTest(false, true) && doRandomTest(true, true);
 
     return success;
 }
@@ -319,10 +327,12 @@ static bool FractalTest()
         }
 
         std::vector<Idx> convexHullVertices;
-        tri.forEachConvexHullVertex([&](Idx idx)
-        {
-            convexHullVertices.push_back(idx);
-        });
+        tri.forEachConvexHullVertex(
+            [&](Idx idx)
+            {
+                convexHullVertices.push_back(idx);
+            }
+        );
 
         if (convexHullVertices.size() != 4)
         {
@@ -340,10 +350,7 @@ static bool FractalTest()
             }
         }
 
-        bool ok =
-            convexHullVertices[zeroIndex] == 0 &&
-            convexHullVertices[(zeroIndex + 1) % 4] == 3 &&
-            convexHullVertices[(zeroIndex + 2) % 4] == 2 &&
+        bool ok = convexHullVertices[zeroIndex] == 0 && convexHullVertices[(zeroIndex + 1) % 4] == 3 && convexHullVertices[(zeroIndex + 2) % 4] == 2 &&
             convexHullVertices[(zeroIndex + 3) % 4] == 1;
 
         if (!ok)
@@ -436,14 +443,12 @@ int main()
     };
 
 #ifndef EMSCRIPTEN
-    std::vector<std::filesystem::path> p2tFilesExpectedToFail =
-    {
+    std::vector<std::filesystem::path> p2tFilesExpectedToFail = {
         "custom.dat",
         "collinear.dat",
-        "sketchup.dat"
+        "sketchup.dat",
     };
-    std::vector<std::filesystem::path> p2tFilesThatCanBeUsedWithIntegerCoordinates =
-    {
+    std::vector<std::filesystem::path> p2tFilesThatCanBeUsedWithIntegerCoordinates = {
         "2.dat",
         "diamond.dat",
         "dude.dat",
@@ -457,7 +462,7 @@ int main()
         "steiner.dat",
         "strange.dat",
         "tank.dat",
-        "test.dat"
+        "test.dat",
     };
 
     auto contains = [](const std::vector<std::filesystem::path>& files, const std::filesystem::path file)
@@ -474,9 +479,14 @@ int main()
         return false;
     };
 
-    auto testFile = [&](const std::filesystem::path& filePath, const std::filesystem::path& folder, const std::vector<std::filesystem::path>& filesExpectedToFail,
-        const std::vector<std::filesystem::path>& filesThatCanBeUsedWithIntegerCoordinates,
-        const std::vector<Point>& allPoints, const std::vector<Polyline<Idx>>& allPolylines, const std::vector<std::pair<Idx, Idx>>& allManuallyConstrainedEdges)
+    auto testFile =
+        [&](const std::filesystem::path& filePath,
+            const std::filesystem::path& folder,
+            const std::vector<std::filesystem::path>& filesExpectedToFail,
+            const std::vector<std::filesystem::path>& filesThatCanBeUsedWithIntegerCoordinates,
+            const std::vector<Point>& allPoints,
+            const std::vector<Polyline<Idx>>& allPolylines,
+            const std::vector<std::pair<Idx, Idx>>& allManuallyConstrainedEdges)
     {
         bool shouldFail = contains(filesExpectedToFail, filePath);
         bool success = Triangulate(filePath, testExportFolder / folder, shouldFail, allPoints, allPolylines, allManuallyConstrainedEdges);
@@ -485,8 +495,8 @@ int main()
         bool successWithIntegerCoordinates = true;
         if (checkIntegerCoordinates)
         {
-            successWithIntegerCoordinates = Triangulate(filePath, testExportFolder / folder, shouldFail,
-                getIntegerPoints<Point, detria::Vec2<int>>(allPoints), allPolylines, { });
+            successWithIntegerCoordinates =
+                Triangulate(filePath, testExportFolder / folder, shouldFail, getIntegerPoints<Point, detria::Vec2<int>>(allPoints), allPolylines, { });
         }
 
         if (!success || !successWithIntegerCoordinates)
@@ -520,9 +530,10 @@ int main()
         testFile(filePath, "p2t", p2tFilesExpectedToFail, p2tFilesThatCanBeUsedWithIntegerCoordinates, allPoints, allPolylines, { });
     }
 
-    auto testFilesFromFolder = [&](const std::filesystem::path& folder,
-        const std::vector<std::filesystem::path>& filesExpectedToFail,
-        const std::vector<std::filesystem::path>& filesThatCanBeUsedWithIntegerCoordinates)
+    auto testFilesFromFolder =
+        [&](const std::filesystem::path& folder,
+            const std::vector<std::filesystem::path>& filesExpectedToFail,
+            const std::vector<std::filesystem::path>& filesThatCanBeUsedWithIntegerCoordinates)
     {
         for (const std::filesystem::directory_entry& dir : std::filesystem::directory_iterator(testFilesFolder / folder))
         {
@@ -551,8 +562,7 @@ int main()
         }
     };
 
-    std::vector<std::filesystem::path> cdtFilesExpectedToFail =
-    {
+    std::vector<std::filesystem::path> cdtFilesExpectedToFail = {
         "corner cases.txt",
         "crossing-edges.txt",
         "issue-42-full-boundary-overlap.txt",
@@ -561,31 +571,29 @@ int main()
         "issue-42-multiple-boundary-overlaps.txt",
         "overlapping constraints.txt",
         "overlapping constraints2.txt",
-        "points_on_constraint_edge.txt"
+        "points_on_constraint_edge.txt",
     };
-    std::vector<std::filesystem::path> cdtFilesThatCanBeUsedWithIntegerCoordinates =
-    {
+    std::vector<std::filesystem::path> cdtFilesThatCanBeUsedWithIntegerCoordinates = {
         "cdt.txt",
         "gh_issue.txt",
         "Hanging.txt",
         "Hanging2.txt",
         "Letter u.txt",
         "ProblematicCase1.txt",
-        "unit square.txt"
+        "unit square.txt",
     };
 
-    std::vector<std::filesystem::path> detriaFilesExpectedToFail =
-    {
+    std::vector<std::filesystem::path> detriaFilesExpectedToFail = {
         "constrained edge intersection.txt",
         "duplicate point indices.txt",
         "long collinear.txt",
-        "invalid indices.txt"
+        "invalid indices.txt",
     };
-    std::vector<std::filesystem::path> detriaFilesThatCanBeUsedWithIntegerCoordinates =
-    {
-    };
+    std::vector<std::filesystem::path> detriaFilesThatCanBeUsedWithIntegerCoordinates = { };
 
-    std::vector<std::filesystem::path> naturalEarthFilesExpectedToFail = { "Canada.txt" };
+    std::vector<std::filesystem::path> naturalEarthFilesExpectedToFail = {
+        "Canada.txt",
+    };
 
     if constexpr (std::is_same_v<Scalar, float>)
     {
@@ -634,16 +642,11 @@ int main()
     int exitCode = 0;
     if (failedTestCases.empty())
     {
-        std::cout << std::endl
-            << separator << std::endl
-            << "All tests successful" << std::endl
-            << separator << std::endl;
+        std::cout << std::endl << separator << std::endl << "All tests successful" << std::endl << separator << std::endl;
     }
     else
     {
-        std::cerr << std::endl
-            << separator << std::endl
-            << "The following tests failed:" << std::endl << std::endl;
+        std::cerr << std::endl << separator << std::endl << "The following tests failed:" << std::endl << std::endl;
 
         for (const std::string& name : failedTestCases)
         {

@@ -1,22 +1,18 @@
 module;
 
-#include <vector>
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <type_traits>
 #include <optional>
-#include <variant>
-#include <string>
 #include <sstream>
+#include <string>
+#include <type_traits>
+#include <variant>
+#include <vector>
 
 #if !defined(NDEBUG)
 #include <iostream>
 #include <limits>
-
-#if !defined(_WIN32) || !_WIN32
-#include <csignal>
-#endif
 
 #endif
 

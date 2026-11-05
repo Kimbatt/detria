@@ -1,13 +1,11 @@
-#include <utility>
+#include "fileformat.hpp"
+#include "generate_inputs.hpp"
+#include "triangulator_benchmark.h"
+#include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <filesystem>
 #include <sstream>
-
-#include "triangulator_benchmark.h"
-
-#include <fileformat.hpp>
-#include <generate_inputs.hpp>
+#include <utility>
 
 using namespace util;
 
@@ -39,12 +37,11 @@ static void benchmarkRandomPoints(TriangulatorBenchmark& benchmark)
         size_t numRuns;
     };
 
-    std::vector<RandomPointBenchmark> numRandomPoints =
-    {
+    std::vector<RandomPointBenchmark> numRandomPoints = {
         RandomPointBenchmark{ .numPoints = 1'000, .numRuns = 500 },
         RandomPointBenchmark{ .numPoints = 10'000, .numRuns = 200 },
         RandomPointBenchmark{ .numPoints = 100'000, .numRuns = 10 },
-        RandomPointBenchmark{ .numPoints = 1'000'000, .numRuns = 3 }
+        RandomPointBenchmark{ .numPoints = 1'000'000, .numRuns = 3 },
     };
 
     for (const auto& data : numRandomPoints)
@@ -67,11 +64,10 @@ static void benchmarkFractal(TriangulatorBenchmark& benchmark)
         size_t numRuns;
     };
 
-    std::vector<FractalBenchmark> benchmarkData =
-    {
+    std::vector<FractalBenchmark> benchmarkData = {
         FractalBenchmark{ .depth = 4, .numRuns = 500 },
         FractalBenchmark{ .depth = 6, .numRuns = 50 },
-        FractalBenchmark{ .depth = 8, .numRuns = 5 }
+        FractalBenchmark{ .depth = 8, .numRuns = 5 },
     };
 
     for (const auto& data : benchmarkData)
@@ -99,8 +95,13 @@ static void benchmarkFractal(TriangulatorBenchmark& benchmark)
     }
 }
 
-static void benchmarkFile(TriangulatorBenchmark& benchmark, const std::filesystem::path& filePath, size_t numRuns,
-    const std::vector<Vec2>& allPoints, const std::vector<Polyline<Idx>>& allPolylines)
+static void benchmarkFile(
+    TriangulatorBenchmark& benchmark,
+    const std::filesystem::path& filePath,
+    size_t numRuns,
+    const std::vector<Vec2>& allPoints,
+    const std::vector<Polyline<Idx>>& allPolylines
+)
 {
     TriangulationInput input{ };
     input.points = allPoints;

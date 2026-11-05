@@ -1,4 +1,4 @@
-#include <triangulator_benchmark.h>
+#include "triangulator_benchmark.h"
 
 #define TRILIBRARY
 #define NO_TIMER
@@ -17,9 +17,7 @@ std::string TriangleTriangulator::name() const
 
 TriangulatorCapabilities TriangleTriangulator::getCapabilities() const
 {
-    uint8_t flags =
-        static_cast<uint8_t>(TriangulatorCapabilities::MultipleOutlines) |
-        static_cast<uint8_t>(TriangulatorCapabilities::AutoDetectPolylineType);
+    uint8_t flags = static_cast<uint8_t>(TriangulatorCapabilities::MultipleOutlines) | static_cast<uint8_t>(TriangulatorCapabilities::AutoDetectPolylineType);
 
     return static_cast<TriangulatorCapabilities>(flags);
 }
@@ -38,7 +36,7 @@ Clock::duration TriangleTriangulator::triangulateAndMeasure(const TriangulationI
         flags.push_back('c');
     }
 
-    struct triangulateio in { };
+    struct triangulateio in{ };
 
     std::vector<int> segments;
     for (const auto& outline : input.outlines)
@@ -96,7 +94,7 @@ Clock::duration TriangleTriangulator::triangulateAndMeasure(const TriangulationI
     in.holelist = (Scalar*)holePoints.data();
     in.numberofholes = (int)holePoints.size();
 
-    struct triangulateio out { };
+    struct triangulateio out{ };
 
     Clock::time_point start = Clock::now();
     triangulate(flags.data(), &in, &out, nullptr);
@@ -108,11 +106,7 @@ Clock::duration TriangleTriangulator::triangulateAndMeasure(const TriangulationI
     for (size_t i = 0; i < numTriangles; ++i)
     {
         size_t arrayIndex = i * 3;
-        resultTriangles.emplace_back(
-            out.trianglelist[arrayIndex],
-            out.trianglelist[arrayIndex + 1],
-            out.trianglelist[arrayIndex + 2]
-        );
+        resultTriangles.emplace_back(out.trianglelist[arrayIndex], out.trianglelist[arrayIndex + 1], out.trianglelist[arrayIndex + 2]);
     }
 
     trifree((int*)out.pointlist);

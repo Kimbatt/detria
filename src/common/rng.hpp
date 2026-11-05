@@ -13,7 +13,10 @@ namespace util
     {
     public:
 
-        RomuTrio(uint64_t seedX = 0, uint64_t seedY = 0) : xState(seedX), yState(seedY), zState(seedY + 1) // Requires at least one non-zero seed
+        RomuTrio(uint64_t seedX = 0, uint64_t seedY = 0) :
+            xState(seedX),
+            yState(seedY),
+            zState(seedY + 1) // Requires at least one non-zero seed
         {
             nextU64();
             nextU64();

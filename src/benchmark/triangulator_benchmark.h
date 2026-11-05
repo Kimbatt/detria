@@ -1,11 +1,10 @@
 #pragma once
 
 #include <cstdint>
-#include <vector>
-#include <string>
 #include <memory>
-
 #include <misc.hpp>
+#include <string>
+#include <vector>
 
 using Scalar = double;
 using Idx = uint32_t;
@@ -13,7 +12,9 @@ using Idx = uint32_t;
 struct Vec2
 {
     Vec2() = default;
-    Vec2(Scalar x_, Scalar y_) : x(x_), y(y_)
+    Vec2(Scalar x_, Scalar y_) :
+        x(x_),
+        y(y_)
     {
     }
 
@@ -26,7 +27,10 @@ static_assert(sizeof(Vec2) == sizeof(Scalar) * 2);
 struct Triangle
 {
     Triangle() = default;
-    Triangle(Idx x_, Idx y_, Idx z_) : x(x_), y(y_), z(z_)
+    Triangle(Idx x_, Idx y_, Idx z_) :
+        x(x_),
+        y(y_),
+        z(z_)
     {
     }
 
@@ -55,7 +59,9 @@ public:
     virtual TriangulatorCapabilities getCapabilities() const = 0;
     virtual util::Clock::duration triangulateAndMeasure(const TriangulationInput& input, std::vector<Triangle>& resultTriangles) const = 0;
 
-    virtual ~Triangulator() { }
+    virtual ~Triangulator()
+    {
+    }
 };
 
 class TriangulatorBenchmark

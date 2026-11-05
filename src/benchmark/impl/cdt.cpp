@@ -1,5 +1,4 @@
-#include <triangulator_benchmark.h>
-
+#include "triangulator_benchmark.h"
 #include <CDT.h>
 
 using namespace util;
@@ -11,9 +10,7 @@ std::string CdtTriangulator::name() const
 
 TriangulatorCapabilities CdtTriangulator::getCapabilities() const
 {
-    uint8_t flags =
-        static_cast<uint8_t>(TriangulatorCapabilities::MultipleOutlines) |
-        static_cast<uint8_t>(TriangulatorCapabilities::AutoDetectPolylineType);
+    uint8_t flags = static_cast<uint8_t>(TriangulatorCapabilities::MultipleOutlines) | static_cast<uint8_t>(TriangulatorCapabilities::AutoDetectPolylineType);
 
     return static_cast<TriangulatorCapabilities>(flags);
 }
@@ -81,11 +78,7 @@ Clock::duration CdtTriangulator::triangulateAndMeasure(const TriangulationInput&
     for (size_t i = 0; i < cdt.triangles.size(); ++i)
     {
         const auto& vertexIndices = cdt.triangles[i].vertices;
-        resultTriangles.emplace_back(
-            vertexIndices[0],
-            vertexIndices[1],
-            vertexIndices[2]
-        );
+        resultTriangles.emplace_back(vertexIndices[0], vertexIndices[1], vertexIndices[2]);
     }
 
     return end - start;

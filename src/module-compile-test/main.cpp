@@ -26,8 +26,7 @@ struct TestConfig : public detria::DefaultTriangulationConfig<Point, Idx>
 
 int main()
 {
-    std::vector<Point> points
-    {
+    std::vector<Point> points{
         { 0.0, 0.0 },
         { 0.0, 1.0 },
         { 1.0, 1.0 },
@@ -52,10 +51,13 @@ int main()
 
         std::cout << "Triangulation successful" << std::endl;
 
-        tri.forEachTriangleOfLocation([&](const detria::Triangle<Idx>& triangle, detria::TriangleLocation /* location */)
-        {
-            std::cout << triangle.x << ' ' << triangle.y << ' ' << triangle.z << std::endl;
-        }, detria::TriangleLocationMask::Interior);
+        tri.forEachTriangleOfLocation(
+            [&](const detria::Triangle<Idx>& triangle, detria::TriangleLocation /* location */)
+            {
+                std::cout << triangle.x << ' ' << triangle.y << ' ' << triangle.z << std::endl;
+            },
+            detria::TriangleLocationMask::Interior
+        );
 
         return 0;
     }

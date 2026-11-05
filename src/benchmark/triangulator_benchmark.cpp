@@ -1,11 +1,9 @@
-#include <sstream>
-#include <iostream>
-#include <algorithm>
-
 #include "triangulator_benchmark.h"
 #include "boxplot.h"
-
-#include <fileformat.hpp>
+#include "fileformat.hpp"
+#include <algorithm>
+#include <iostream>
+#include <sstream>
 
 using namespace util;
 
@@ -110,17 +108,16 @@ void TriangulatorBenchmark::runBenchmark(std::string name, const TriangulationIn
 
         std::stringstream ss;
         ss << run.vertexCount << " vertices, " << run.triangleCount << " triangles"
-            << " (measured " << runCount << " times)";
+           << " (measured " << runCount << " times)";
 
-        boxPlotInput = BoxPlotInput
-        {
+        boxPlotInput = BoxPlotInput{
             .name = run.name,
             .description = ss.str(),
             .valueAxisName = "Triangulation time (milliseconds)",
             .values = std::move(boxPlotValues),
             .valueDecimals = 2,
             .valueUnit = "ms",
-            .rowNameWidth = 120
+            .rowNameWidth = 120,
         };
 
         std::string svg = generateBoxPlotSvg(boxPlotInput);
@@ -180,9 +177,9 @@ void TriangulatorBenchmark::runBenchmark(std::string name, const TriangulationIn
         std::stringstream ss;
         ss.precision(20);
 
-        ss << "### " << run.name << " - "
-            << run.vertexCount << " vertices, " << run.triangleCount << " triangles"
-            << " (measured " << runCount << " times)" << std::endl << std::endl;
+        ss << "### " << run.name << " - " << run.vertexCount << " vertices, " << run.triangleCount << " triangles"
+           << " (measured " << runCount << " times)" << std::endl
+           << std::endl;
 
         // Write table header
         ss << "|";

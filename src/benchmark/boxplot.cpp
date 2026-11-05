@@ -1,5 +1,4 @@
 #include "boxplot.h"
-
 #include <array>
 #include <cmath>
 #include <numeric>
@@ -9,10 +8,9 @@
 
 BoxPlotDatasetValues calculateDatasetValues(const std::string& name, std::span<const double> sortedSamples)
 {
-    BoxPlotDatasetValues result
-    {
+    BoxPlotDatasetValues result{
         .name = name,
-        .supported = !sortedSamples.empty()
+        .supported = !sortedSamples.empty(),
     };
 
     if (!result.supported)
@@ -26,9 +24,7 @@ BoxPlotDatasetValues calculateDatasetValues(const std::string& name, std::span<c
     bool hasEvenNumberOfSamples = sortedSamples.size() % 2 == 0;
     auto getMedianAtIndex = [&](size_t index)
     {
-        return hasEvenNumberOfSamples
-            ? (sortedSamples[index == 0 ? 0 : index - 1] + sortedSamples[index]) / 2.0
-            : sortedSamples[index];
+        return hasEvenNumberOfSamples ? (sortedSamples[index == 0 ? 0 : index - 1] + sortedSamples[index]) / 2.0 : sortedSamples[index];
     };
 
     result.median = getMedianAtIndex(sortedSamples.size() / 2);
@@ -72,11 +68,7 @@ std::string generateBoxPlotSvg(const BoxPlotInput& input)
 
     int totalWidth = input.rowNameWidth + rowWidth + globalHorizontalPaddingLeft + globalHorizontalPaddingRight;
 
-    int totalHeight =
-        titleHeight +
-        int(input.values.size()) * rowHeight +
-        int(input.values.size()) * rowSpacing +
-        bottomValueNumbersHeight;
+    int totalHeight = titleHeight + int(input.values.size()) * rowHeight + int(input.values.size()) * rowSpacing + bottomValueNumbersHeight;
 
     double globalMin = std::numeric_limits<double>::max();
     double globalMax = std::numeric_limits<double>::min();
@@ -126,8 +118,14 @@ std::string generateBoxPlotSvg(const BoxPlotInput& input)
 
     std::vector<std::pair<std::string, std::string>> customAttributesForNextElement;
 
-    auto addRect = [&](double x, double y, double width, double height, std::optional<std::string> fill = std::nullopt,
-        std::optional<double> strokeWidth = std::nullopt, std::optional<std::string> stroke = std::nullopt)
+    auto addRect =
+        [&](double x,
+            double y,
+            double width,
+            double height,
+            std::optional<std::string> fill = std::nullopt,
+            std::optional<double> strokeWidth = std::nullopt,
+            std::optional<std::string> stroke = std::nullopt)
     {
         ss << "<rect ";
         addAttribute("x", std::optional(x));
@@ -146,8 +144,8 @@ std::string generateBoxPlotSvg(const BoxPlotInput& input)
         ss << "/>" << std::endl;
     };
 
-    auto addLine = [&](double x1, double y1, double x2, double y2,
-        std::optional<double> strokeWidth = std::nullopt, std::optional<std::string> stroke = "white")
+    auto addLine =
+        [&](double x1, double y1, double x2, double y2, std::optional<double> strokeWidth = std::nullopt, std::optional<std::string> stroke = "white")
     {
         ss << "<line ";
         addAttribute("x1", std::optional(x1));
@@ -159,9 +157,14 @@ std::string generateBoxPlotSvg(const BoxPlotInput& input)
         ss << "/>" << std::endl;
     };
 
-    auto addText = [&](const std::string& text, double x, double y, std::optional<double> fontSize = std::nullopt,
-        std::optional<std::string> textAnchor = std::nullopt, std::optional<std::string> dominantBaseline = std::nullopt,
-        std::optional<std::string> fontStyle = std::nullopt)
+    auto addText =
+        [&](const std::string& text,
+            double x,
+            double y,
+            std::optional<double> fontSize = std::nullopt,
+            std::optional<std::string> textAnchor = std::nullopt,
+            std::optional<std::string> dominantBaseline = std::nullopt,
+            std::optional<std::string> fontStyle = std::nullopt)
     {
         ss << "<text ";
         addAttribute("x", std::optional(x));
@@ -245,13 +248,7 @@ text, .has-tooltip + *
         int x = int(std::round(boxPlotMinX + (boxPlotMaxX - boxPlotMinX) * t));
         int y = totalHeight - bottomValueNumbersHeight;
 
-        addLine(
-            x + 0.5,
-            y,
-            x + 0.5,
-            y + 10,
-            1
-        );
+        addLine(x + 0.5, y, x + 0.5, y + 10, 1);
 
         double currentValue = globalMin + finalStepSize * i;
 
@@ -262,46 +259,21 @@ text, .has-tooltip + *
         valueSStream << currentValue;
         valueSStream << input.valueUnit;
 
-        addText(
-            valueSStream.str(),
-            x + 0.5,
-            y + 20,
-            10,
-            "middle"
-        );
+        addText(valueSStream.str(), x + 0.5, y + 20, 10, "middle");
     }
 
     // Value description text
-    addText(
-        input.valueAxisName,
-        std::midpoint(boxPlotMinX, boxPlotMaxX),
-        totalHeight - bottomValueNumbersHeight + 55,
-        16,
-        "middle"
-    );
+    addText(input.valueAxisName, std::midpoint(boxPlotMinX, boxPlotMaxX), totalHeight - bottomValueNumbersHeight + 55, 16, "middle");
 
     int startingRowY = titleHeight + rowSpacing / 2;
     int rowY = startingRowY;
     for (const auto& values : input.values)
     {
         // Row name
-        addText(
-            values.name,
-            globalHorizontalPaddingLeft + 10,
-            rowY + halfRowHeight,
-            20,
-            { },
-            "middle"
-        );
+        addText(values.name, globalHorizontalPaddingLeft + 10, rowY + halfRowHeight, 20, { }, "middle");
 
         // Separator horizontal line
-        addLine(
-            globalHorizontalPaddingLeft,
-            rowY - rowSpacing / 2 - 0.5,
-            totalWidth - globalHorizontalPaddingRight,
-            rowY - rowSpacing / 2 - 0.5,
-            1
-        );
+        addLine(globalHorizontalPaddingLeft, rowY - rowSpacing / 2 - 0.5, totalWidth - globalHorizontalPaddingRight, rowY - rowSpacing / 2 - 0.5, 1);
 
         ss << "<g transform=\"translate(" << boxPlotMinX << ", " << rowY << ")\">" << std::endl;
 
@@ -314,82 +286,32 @@ text, .has-tooltip + *
             int max = mapValueToSvgX(values.maxValueWithoutOutliers);
 
             // Min value whisker
-            addLine(
-                min,
-                whiskerPadding,
-                min,
-                rowHeight - whiskerPadding,
-                boxPlotLineThickness
-            );
+            addLine(min, whiskerPadding, min, rowHeight - whiskerPadding, boxPlotLineThickness);
 
             // Max value whisker
-            addLine(
-                max,
-                whiskerPadding,
-                max,
-                rowHeight - whiskerPadding,
-                boxPlotLineThickness
-            );
+            addLine(max, whiskerPadding, max, rowHeight - whiskerPadding, boxPlotLineThickness);
 
             // Q1 to median box
-            addRect(
-                q1,
-                0,
-                median - q1,
-                rowHeight,
-                "#404040",
-                boxPlotLineThickness,
-                "white"
-            );
+            addRect(q1, 0, median - q1, rowHeight, "#404040", boxPlotLineThickness, "white");
 
             // Median to q3 box
-            addRect(
-                median,
-                0,
-                q3 - median,
-                rowHeight,
-                "#505050",
-                boxPlotLineThickness,
-                "white"
-            );
+            addRect(median, 0, q3 - median, rowHeight, "#505050", boxPlotLineThickness, "white");
 
             // Connecting line - min whisker to q1
-            addLine(
-                min,
-                halfRowHeight,
-                q1,
-                halfRowHeight,
-                boxPlotLineThickness
-            );
+            addLine(min, halfRowHeight, q1, halfRowHeight, boxPlotLineThickness);
 
             // Connecting line - q3 to max whisker
-            addLine(
-                q3,
-                halfRowHeight,
-                max,
-                halfRowHeight,
-                boxPlotLineThickness
-            );
+            addLine(q3, halfRowHeight, max, halfRowHeight, boxPlotLineThickness);
 
             // Outliers
             for (double outlier : values.outliers)
             {
-                ss << "<circle cx=\"" << mapValueToDoubleSvgX(outlier)
-                    << "\" cy=\"" << halfRowHeight
-                    << "\" r=\"2.5\" fill=\"#ff000060\" />" << std::endl;
+                ss << "<circle cx=\"" << mapValueToDoubleSvgX(outlier) << "\" cy=\"" << halfRowHeight << "\" r=\"2.5\" fill=\"#ff000060\" />" << std::endl;
             }
         }
         else
         {
-            addText(
-                "Not supported",
-                20,
-                halfRowHeight,
-                20,
-                { },
-                "middle",
-                "italic"
-            );
+            addText("Not supported", 20, halfRowHeight, 20, { }, "middle", "italic");
         }
 
         ss << "</g>" << std::endl;
@@ -407,12 +329,7 @@ text, .has-tooltip + *
             // Tooltip hover trigger
             // Need to have opacity="0" instead of fill="none" for hover events to trigger
             customAttributesForNextElement = { { "class", "has-tooltip" }, { "opacity", "0" } };
-            addRect(
-                boxPlotMinX,
-                rowY - rowSpacing / 2.0,
-                boxPlotMaxX - boxPlotMinX,
-                rowHeight + rowSpacing
-            );
+            addRect(boxPlotMinX, rowY - rowSpacing / 2.0, boxPlotMaxX - boxPlotMinX, rowHeight + rowSpacing);
 
             ss << "<g transform=\"translate(" << boxPlotMinX + 20 << ", " << rowY - 75 << ")\">" << std::endl;
 
@@ -437,15 +354,7 @@ text, .has-tooltip + *
             }
 
             customAttributesForNextElement = { { "rx", "5" } };
-            addRect(
-                0,
-                0,
-                360,
-                rowSpacing * int(valueRows.size()) + 10,
-                "black",
-                2,
-                "#a0a0a0"
-            );
+            addRect(0, 0, 360, rowSpacing * int(valueRows.size()) + 10, "black", 2, "#a0a0a0");
 
             auto addValueText = [&](double value, double y)
             {
